@@ -10,20 +10,27 @@
 //      and each installer documents the substitution step.
 //   4. Workflow reference scripts parse as plain JS (node --check) and export meta.
 //   5. Every lesson listed in lessons/README.md exists, and every lesson file is listed.
+//   6. Genericity: outside docs/, no absolute user path, no e-mail, and no term from the
+//      optional local denylist (<root>/.agentic-os-denylist, one term per line, # comments,
+//      whole-word and case-insensitive match). The denylist is gitignored on purpose.
+//   7. Every lesson has **Why:** and **How to apply:**.
 //
-// Usage: node bootstrap/validate-agentic-os.mjs   (from repo root or anywhere)
+// Usage: node bootstrap/validate-agentic-os.mjs [root]   (default root: this repo)
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = process.argv[2]
+  ? resolve(process.argv[2])
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
 const ok = (msg) => console.log(`  ok  ${msg}`);
 const fail = (msg) => { errors.push(msg); console.log(`FAIL  ${msg}`); };
 
-const read = (p) => readFileSync(p, 'utf8');
+// Strip CR so a Windows checkout (core.autocrlf=true) validates the same as LF.
+const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const mdFiles = (dir) => {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -112,6 +119,51 @@ for (const f of lessonFiles) if (!lessonsIndex.includes(`\`${f}\``)) fail(`lesso
 for (const m of lessonsIndex.matchAll(/- `([a-z0-9-]+\.md)`/g))
   if (!existsSync(join(lessonsDir, m[1]))) fail(`lessons/README.md lista ${m[1]}, que não existe`);
 if (!errors.some((e) => e.includes('lessons'))) ok(`${lessonFiles.length} lessons em sync com o indice`);
+
+// ---- 6. genericity ----------------------------------------------------------
+const rel = (p) => relative(ROOT, p).split(sep).join('/');
+const SKIP_DIRS = new Set(['tests', 'node_modules']);
+const textFiles = (dir) => {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) out.push(...textFiles(p)); }
+    else if (/\.(md|mjs|js|json|py|sh)$/.test(e.name)) out.push(p);
+  }
+  return out;
+};
+const genericTargets = [
+  ...['core', 'lessons', 'bootstrap', 'adapters', 'bin'].flatMap((d) => textFiles(join(ROOT, d))),
+  join(ROOT, 'README.md'),
+].filter((p) => existsSync(p));
+const builtin = [
+  { re: /[A-Za-z]:[\\/]Users[\\/]|\/home\/[a-z]|\/Users\/[a-z]/, why: 'caminho absoluto de usuário' },
+  { re: /[\w.+-]+@[\w-]+\.[a-z][\w.]*/i, why: 'e-mail' },
+];
+const denyFile = join(ROOT, '.agentic-os-denylist');
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const denyTerms = existsSync(denyFile)
+  ? read(denyFile).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+  : [];
+const denyRes = denyTerms.map((t) => ({ t, re: new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRe(t)}(?![\\p{L}\\p{N}_])`, 'iu') }));
+let genericFails = 0;
+for (const file of genericTargets) {
+  read(file).split('\n').forEach((line, i) => {
+    for (const b of builtin) if (b.re.test(line)) { genericFails++; fail(`${rel(file)}:${i + 1}: ${b.why}`); }
+    for (const d of denyRes) if (d.re.test(line)) { genericFails++; fail(`${rel(file)}:${i + 1}: termo da denylist "${d.t}"`); }
+  });
+}
+if (!genericFails) ok(`genericidade: ${genericTargets.length} arquivos sem caminho de usuário, e-mail ou termo da denylist (${denyTerms.length} termos)`);
+
+// ---- 7. lesson format --------------------------------------------------------
+let formatFails = 0;
+for (const f of lessonFiles) {
+  const t = read(join(lessonsDir, f));
+  for (const mark of ['**Why:**', '**How to apply:**'])
+    if (!t.includes(mark)) { formatFails++; fail(`lessons/${f}: sem ${mark}`); }
+}
+if (!formatFails) ok(`${lessonFiles.length} lessons com Why e How to apply`);
 
 // ---- verdict ----------------------------------------------------------------
 console.log('');
