@@ -23,6 +23,48 @@ não é recibo: o que ainda não tem execução registrada fica marcado experime
 Nenhuma IA deve engolir este repo inteiro no contexto: ela carrega o `core/00-manifesto.md`
 e navega a partir dele.
 
+## Começar em 1 minuto
+
+Na pasta do projeto (vazia ou existente), com Node 20 ou mais novo:
+
+```
+npx @felipesbcabral/agentic-os init --harness claude-code   # ou codex, ou any
+```
+
+Depois abra a sua IA na pasta e mande:
+`Leia .agentic-os/bootstrap/BOOTSTRAP.md e converta o agentic-os para este projeto.`
+
+O `init` cria:
+
+```
+AGENTS.md                 # instruções do time; o topo é um bloco gerado do corpus
+CLAUDE.md                 # @AGENTS.md + bloco gerado (claude-code)
+CLAUDE.local.md           # preferências pessoais, já no .gitignore (claude-code)
+.agentic-os/              # o método copiado para o projeto: core, lessons, bootstrap, CLI
+.claude/                  # skills, /task e os hooks de contexto (claude-code)
+knowledge/                # START-HERE, areas.json, config.json, schema, rules, modules,
+                          # decisions, incidents, task-packets
+```
+
+Nada é sobrescrito: arquivo que já existe fica como está e aparece no relatório final
+(`AGENTS.md` existente recebe uma proposta em `.agentic-os/AGENTS.proposed.md`).
+`node .agentic-os/bin/agentic-os.mjs update` atualiza só o que o instalador criou e você
+não editou. `--dry-run` mostra o que seria feito sem escrever nada.
+
+Camada de contexto (a mesma de um projeto maduro, sem depender da stack):
+
+```
+node .agentic-os/bin/agentic-os.mjs context pack --task "<tarefa>"   # regras que valem para a tarefa
+node .agentic-os/bin/agentic-os.mjs context gate --diff               # gate da área tocada
+node .agentic-os/bin/agentic-os.mjs context verify --diff             # prova por regra antes do PR
+node .agentic-os/bin/agentic-os.mjs context adapters                  # regera o bloco do AGENTS/CLAUDE
+```
+
+No Claude Code, o hook roda o `context hook` a cada mensagem e injeta só as regras que
+casaram; sem regra que case, não imprime nada.
+
+Só as skills, sem o resto do sistema: `npx skills add felipesbcabral/agentic-os`.
+
 ## Como usar (3 modos)
 
 1. **Projeto novo**: abra a IA no projeto e mande:
@@ -38,7 +80,8 @@ e navega a partir dele.
 | Pasta | O que tem | Quando ler |
 |---|---|---|
 | `core/` | O método, em 12 documentos numerados (julgamento, execução, verificação, loop, plan-loop, grafo, memória, contexto, roteamento de modelo, escrita) | A IA carrega sob demanda; humano lê 1x |
-| `bootstrap/` | O protocolo de conversão pra projeto novo + templates (regras, state file, packet, AGENTS.md) | Ao chegar num projeto/estudo novo |
+| `bootstrap/` | O protocolo de conversão pra projeto novo ou pasta vazia + templates (AGENTS.md, CLAUDE.md, CLAUDE.local.md, knowledge/, regras, state file, packet) e o validador do repo | Ao chegar num projeto/estudo novo |
+| `bin/` | O instalador `npx` (`init`, `update`) e a CLI de contexto de referência (`context pack/gate/verify/adapters/hook`), em Node sem dependências | Instalação; o projeto usa a cópia em `.agentic-os/bin/` |
 | `adapters/` | Instalação por harness: claude-code (skills+commands+workflows), codex (skills+prompts), any-llm (documento único) | 1x por ferramenta |
 | `lessons/` | Memórias de feedback genéricas: erros já pagos, com correção gravada. Semente do self-improvement em qualquer projeto | O bootstrap semeia; a IA consulta |
 | `docs/` | Fontes de TUDO (artigos, playbooks, palestras, com flags de credibilidade), história da construção e diagramas | Quando alguém perguntar "de onde saiu isso?" |
