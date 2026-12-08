@@ -33,7 +33,8 @@ Uso:
   agentic-os context <pack|gate|verify|adapters|hook> [...]
 
 init copia o método para <dir>/.agentic-os/, cria AGENTS.md e knowledge/ e instala o harness.
-update reescreve só o que o instalador criou e que o dev não editou.
+update atualiza os arquivos copiados que o dev não editou e regera o bloco gerado.
+AGENTS.md, CLAUDE.md e knowledge/ são do projeto: fora do bloco, update não mexe neles.
 --dry-run lista o que seria feito e não escreve nada.`;
 
 class CliError extends Error {}

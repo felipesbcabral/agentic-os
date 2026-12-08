@@ -83,7 +83,11 @@ Precisa de Node 20 ou mais novo e git (o `npx` clona este repositório).
    npx github:felipesbcabral/agentic-os update
    ```
 
-   Só muda o que o instalador criou e você não editou. Rodar o `update` pela cópia local
+   Atualiza `.agentic-os/` e as skills e comandos do harness, só nos arquivos que você não
+   editou: os editados ficam como estão e aparecem no resumo. Também regera o bloco entre os
+   marcadores. Fora do bloco, o `update` não mexe em `AGENTS.md`, `CLAUDE.md` nem `knowledge/`:
+   depois do `init` eles são do projeto. Para trazer um modelo novo, compare com
+   `.agentic-os/bootstrap/templates/`. Rodar o `update` pela cópia local
    (`node .agentic-os/bin/agentic-os.mjs update`) só regera o bloco.
 
 Só as skills, sem o resto do sistema: `npx skills add felipesbcabral/agentic-os`.
