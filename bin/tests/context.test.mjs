@@ -279,6 +279,30 @@ test('corpus_vazio_passa_e_diz', async () => {
   assert.equal(code, 0);
 });
 
+// Codex review on PR #2: an empty corpus still runs the integrity checks.
+test('corpus_vazio_teste_cita_regra_apagada_reprova', async () => {
+  const root = fx({ tests: marked });
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR tests\/pay\.test\.js: cita BR-X-001 sem regra correspondente/);
+  assert.equal(code, 1);
+});
+
+test('corpus_vazio_area_aponta_regra_inexistente_reprova', async () => {
+  const root = fx({ areas: billing() });
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR knowledge\/areas\.json: área billing aponta para regra inexistente BR-X-001/);
+  assert.equal(code, 1);
+});
+
+test('corpus_vazio_base_inexistente_reprova', async () => {
+  const root = mk();
+  gitInit(root);
+  const { out, code } = await run(root, ['verify', '--base', 'origin/main']);
+  assert.match(out, /ref origin\/main não encontrada/);
+  assert.doesNotMatch(out, /VERIFY: PASS/);
+  assert.equal(code, 1);
+});
+
 test('teste_cita_regra_inexistente_reprova', async () => {
   const root = fx({ rules: [rule('BR-X-001')], tests: { ...marked, 'tests/b.test.js': '// BR-Z-999\n' } });
   const { out, code } = await run(root, ['verify']);

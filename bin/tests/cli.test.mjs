@@ -8,7 +8,7 @@ import {
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const CLI = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'agentic-os.mjs');
 const REPO = resolve(dirname(CLI), '..');
@@ -344,5 +344,38 @@ test('context_hook_encerra_mesmo_com_stdin_aberto', async () => {
       child.on('exit', () => { clearTimeout(timer); done(true); });
     });
     assert.ok(exited, 'hook process stayed alive with an open stdin pipe');
+  } finally { s.cleanup(); }
+});
+
+test('context_hook_entrega_saida_inteira_com_stdout_assincrono', async () => {
+  // Codex review on PR #2: exiting with a pending stdout write drops the injected context.
+  // The preload makes every stdout write land later, like an async pipe under back-pressure.
+  const s = sandbox();
+  try {
+    s.write('knowledge/rules/BR-X-001.json', JSON.stringify({
+      id: 'BR-X-001', title: 'Regra X', status: 'active', criticality: 'critical',
+      statement: 'Enunciado X', triggers: { keywords: ['pagamento'] },
+      mustNot: ['alterar parcela paga'], doesNotApplyWhen: ['texto de tela'],
+    }));
+    s.write('slow-stdout.mjs', [
+      'const realWrite = process.stdout.write.bind(process.stdout);',
+      'process.stdout.write = (chunk, encoding, cb) => {',
+      "  if (typeof encoding === 'function') { cb = encoding; encoding = undefined; }",
+      '  setTimeout(() => realWrite(chunk, encoding, cb), 100);',
+      '  return false;',
+      '};',
+      '',
+    ].join('\n'));
+    const preload = pathToFileURL(join(s.dir, 'slow-stdout.mjs')).href;
+    const child = spawn(process.execPath, ['--import', preload, CLI, 'context', 'hook', '--event', 'user-prompt'], {
+      cwd: s.dir, env: { ...process.env, CLAUDE_PROJECT_DIR: s.dir }, stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let out = '';
+    child.stdout.on('data', (c) => { out += c; });
+    child.stdin.end(JSON.stringify({ prompt: 'mexer no pagamento parcelado' }));
+    const code = await new Promise((done) => child.on('close', done));
+    assert.equal(code, 0);
+    assert.match(out, /BR-X-001/);
+    assert.match(out, /<\/contexto-canonico>/);
   } finally { s.cleanup(); }
 });

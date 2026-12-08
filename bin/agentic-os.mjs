@@ -343,7 +343,11 @@ async function main(argv) {
     const io = { stdin: process.stdin, stdout: process.stdout, stderr: process.stderr, cwd: process.cwd(), env: process.env };
     const code = (await runContext(argv.slice(1), io)) ?? 0;
     // A hook must end even if the harness never closes the stdin pipe (a pending read keeps the loop alive).
-    if (argv[1] === 'hook') process.exit(code);
+    // Flush stdout first: on an async pipe, exiting with a pending write drops part of the injected context.
+    if (argv[1] === 'hook') {
+      await new Promise((done) => process.stdout.write('', done));
+      process.exit(code);
+    }
     return code;
   }
 

@@ -33,10 +33,10 @@ export function runVerify(corpus, { diff = false, base } = {}, io) {
 
   for (const e of corpus.errors) error(e.file, e.why);
 
-  if (!corpus.rules.length && !corpus.errors.length) {
-    out.push('corpus vazio: nenhuma regra em knowledge/rules');
-    return finish();
-  }
+  // An empty corpus is valid, but the integrity checks below still run: deleting the last
+  // rule must not hide tests and areas that still point to it, nor a bad --diff/--base.
+  const empty = !corpus.rules.length && !corpus.errors.length;
+  if (empty) out.push('corpus vazio: nenhuma regra em knowledge/rules');
 
   // Test markers: rule IDs found literally in test files.
   const testFiles = walkFiles(corpus.root).filter((f) => matchesAnyGlob(corpus.config.testGlobs, f));
@@ -65,7 +65,7 @@ export function runVerify(corpus, { diff = false, base } = {}, io) {
   const expected = buildBlock(corpus);
   let claudeHarness = false;
   try { claudeHarness = JSON.parse(readFileSync(join(corpus.root, '.agentic-os', 'manifest.json'), 'utf8')).harness === 'claude-code'; } catch { /* no manifest */ }
-  for (const rel of ['AGENTS.md', 'CLAUDE.md']) {
+  for (const rel of empty ? [] : ['AGENTS.md', 'CLAUDE.md']) {
     const p = join(corpus.root, rel);
     if (!existsSync(p)) { if (rel === 'AGENTS.md') error(rel, 'arquivo ausente, rode `context adapters`'); continue; }
     const text = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
