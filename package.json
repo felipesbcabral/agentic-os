@@ -1,0 +1,37 @@
+{
+  "name": "@felipesbcabral/agentic-os",
+  "version": "2.0.0",
+  "description": "Método agêntico independente de stack e de IA: gate verificável, contexto automático por regras e memória de aprendizado, instalado com um comando.",
+  "type": "module",
+  "bin": {
+    "agentic-os": "bin/agentic-os.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin/agentic-os.mjs",
+    "bin/context/",
+    "core/",
+    "lessons/",
+    "bootstrap/BOOTSTRAP.md",
+    "bootstrap/UPGRADE.md",
+    "bootstrap/templates/",
+    "adapters/",
+    "!adapters/**/tests/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"bootstrap/tests/*.test.mjs\" \"bin/tests/*.test.mjs\" \"adapters/claude-code/hooks/tests/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/felipesbcabral/agentic-os.git"
+  },
+  "homepage": "https://github.com/felipesbcabral/agentic-os#readme",
+  "bugs": {
+    "url": "https://github.com/felipesbcabral/agentic-os/issues"
+  },
+  "license": "MIT"
+}

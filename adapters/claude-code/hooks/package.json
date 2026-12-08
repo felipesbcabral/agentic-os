@@ -1,0 +1,4 @@
+{
+  "$comment": "Hooks are CommonJS scripts copied into the harness hooks folder; keep them out of the root type module.",
+  "type": "commonjs"
+}

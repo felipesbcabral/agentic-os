@@ -1,0 +1,12 @@
+{
+  "testGlobs": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/test_*.py",
+    "**/*_test.py",
+    "**/*_test.go",
+    "**/*Tests.cs",
+    "**/*Test.java",
+    "**/tests/**"
+  ]
+}
