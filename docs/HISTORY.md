@@ -66,3 +66,19 @@ mesmo: loop com gate, learning law, poda por auditoria de uso.
   aplicadas primeiro na instância do projeto e portadas pra cá no mesmo dia. É o circuito
   desenhado em `core/08`: a lição nasce no projeto, vira changelog na instância e sobe
   pro canônico quando provada.
+
+## Dez/2026. v2: genérico, projeto do zero e instalação por npx
+
+- Três meses e meio de uso depois da v1, o ambiente de origem acumulou regras e cerca de
+  300 memórias de feedback novas, e nada disso tinha chegado aqui. Causa: faltava o caminho
+  de promoção do projeto para o repo base. Ele agora está em `core/08`, com portão mecânico.
+- O validador ganhou checagem de genericidade (caminho de usuário, e-mail e uma denylist
+  local, fora do git) e de formato das lições. Os vazamentos do projeto de origem que ainda
+  existiam fora de `docs/` saíram.
+- Core sincronizado (avaliação crítica, problema antes da solução, veredito literal, ok que
+  não passa entre sessões, roteamento neutro com tabela datada no adapter), 11 lições novas.
+- Bootstrap com caminho para pasta vazia (Fase 0.5) e um instalador `npx` que copia o
+  método para dentro do projeto, cria as instruções do time e as pessoais, e instala a
+  camada de contexto: CLI `context` de referência em Node e hook que injeta as regras
+  acionadas a cada mensagem. É a mesma camada que o projeto de origem construiu na própria
+  stack, agora sem depender de stack nenhuma.
