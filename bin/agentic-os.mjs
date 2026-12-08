@@ -3,7 +3,7 @@
 // `context ...` dispatches to the context engine in ./context/.
 // Zero dependencies. Files come from the package folder itself (import.meta.url), never from the network.
 import {
-  existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync,
+  existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -46,7 +46,15 @@ function readVersion() {
   }
 }
 
-const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+/**
+ * sha256 of the content. Text is hashed with CRLF folded to LF so a checkout with
+ * core.autocrlf=true does not look like a dev edit; binary (any NUL byte) is hashed as-is.
+ */
+function sha256(input) {
+  let buf = Buffer.isBuffer(input) ? input : Buffer.from(input);
+  if (!buf.includes(0) && buf.includes(13)) buf = Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
+  return createHash('sha256').update(buf).digest('hex');
+}
 const toPosix = (p) => p.split(sep).join('/');
 
 /** Recursive file list (posix relative paths, sorted). Skips `tests` and `node_modules` folders. */
@@ -71,7 +79,11 @@ function readPackaged(rel, { resolvePlaceholder = false } = {}) {
 
 /** Files mirrored into <project>/.agentic-os/ with the same layout as the package. */
 function vendorEntries() {
-  const rels = ['bin/agentic-os.mjs', 'package.json', 'bootstrap/BOOTSTRAP.md', 'bootstrap/UPGRADE.md', 'adapters/any-llm/PROTOCOL.md'];
+  const rels = [
+    'bin/agentic-os.mjs', 'package.json', 'bootstrap/BOOTSTRAP.md', 'bootstrap/UPGRADE.md', 'adapters/any-llm/PROTOCOL.md',
+    // BOOTSTRAP points to these, so they must exist in the vendored copy.
+    'adapters/claude-code/INSTALL.md', 'adapters/codex/INSTALL.md',
+  ];
   const ctx = join(PKG_ROOT, 'bin', 'context');
   if (existsSync(ctx)) {
     for (const f of readdirSync(ctx).sort()) if (f.endsWith('.mjs')) rels.push(`bin/context/${f}`);
@@ -214,13 +226,13 @@ function ensureGitignore(dir, dry, report) {
 }
 
 /** Write the generated context block (owned by bin/context/adapters.mjs). */
-async function writeContextBlock(dir, harness, report) {
+async function writeContextBlock(dir, harness, report, skip) {
   if (!existsSync(join(dirname(SELF), 'context', 'adapters.mjs'))) {
     report.warnings.push('bin/context/adapters.mjs ausente: bloco gerado não foi escrito.');
     return;
   }
   const { writeAdapters } = await import('./context/adapters.mjs');
-  const res = await writeAdapters(dir, { harness });
+  const res = await writeAdapters(dir, { harness, skip });
   for (const f of res?.changed ?? []) report.merged.push(`${f} (bloco gerado)`);
 }
 
@@ -251,6 +263,17 @@ function printReport(report, { dry, command }) {
   console.log(out.join('\n'));
 }
 
+const LOCAL_COPY_NOTE = 'Esta é a cópia local: para trazer uma versão nova rode npx @felipesbcabral/agentic-os@latest update';
+
+/** True when this script is the project's own vendored copy (<dir>/.agentic-os), not the npm package. */
+function isLocalCopy(dir) {
+  try {
+    return realpathSync(PKG_ROOT) === realpathSync(join(dir, VENDOR_DIR));
+  } catch {
+    return false;
+  }
+}
+
 async function install(command, dir, harness, dry) {
   const old = loadManifest(dir);
   const ctx = {
@@ -262,13 +285,17 @@ async function install(command, dir, harness, dry) {
   // merge proposal flow instead (see the note below).
   // Instruction files the installer did not create are never modified (BOOTSTRAP rule).
   const INSTRUCTION_FILES = ['AGENTS.md', 'CLAUDE.md'];
-  const foreign = {};
+  const foreign = [];
   for (const rel of INSTRUCTION_FILES) {
-    const abs = join(dir, rel);
-    if (existsSync(abs) && ctx.old[rel] === undefined) foreign[rel] = readFileSync(abs);
+    if (existsSync(join(dir, rel)) && ctx.old[rel] === undefined) foreign.push(rel);
   }
 
-  for (const e of [...vendorEntries(), ...harnessEntries(harness)]) applyEntry(e, ctx);
+  if (isLocalCopy(dir)) {
+    // The vendored copy mirrors what is already installed: recopying would only rewrite files onto themselves.
+    report.notes.push(LOCAL_COPY_NOTE);
+  } else {
+    for (const e of [...vendorEntries(), ...harnessEntries(harness)]) applyEntry(e, ctx);
+  }
 
   const seedStates = {};
   if (command === 'init') {
@@ -290,17 +317,19 @@ async function install(command, dir, harness, dry) {
   }
 
   if (!dry) {
-    await writeContextBlock(dir, harness, report);
-    for (const [rel, bytes] of Object.entries(foreign)) {
-      writeFileSync(join(dir, rel), bytes);
-      report.merged = report.merged.filter((m) => !m.startsWith(rel));
-    }
+    const writeManifest = () => {
+      const files = Object.fromEntries(Object.entries({ ...ctx.old, ...ctx.files }).sort(([a], [b]) => (a < b ? -1 : 1)));
+      writeFileEnsured(join(dir, MANIFEST), `${JSON.stringify({ version: readVersion(), harness, files }, null, 2)}\n`);
+    };
+    // Manifest first: if the block step throws, the installed files are still tracked.
+    writeManifest();
+    // Foreign instruction files are never opened for writing.
+    await writeContextBlock(dir, harness, report, foreign);
     // Seeds created in this run were just edited by the managed block: record the final hash.
-    for (const rel of ['AGENTS.md', 'CLAUDE.md']) {
+    for (const rel of INSTRUCTION_FILES) {
       if (seedStates[rel] === 'created') ctx.files[rel] = sha256(readFileSync(join(dir, rel)));
     }
-    const files = Object.fromEntries(Object.entries({ ...ctx.old, ...ctx.files }).sort(([a], [b]) => (a < b ? -1 : 1)));
-    writeFileEnsured(join(dir, MANIFEST), `${JSON.stringify({ version: readVersion(), harness, files }, null, 2)}\n`);
+    writeManifest();
   }
   printReport(report, { dry, command });
 }
@@ -312,7 +341,10 @@ async function main(argv) {
     }
     const { runContext } = await import('./context/index.mjs');
     const io = { stdin: process.stdin, stdout: process.stdout, stderr: process.stderr, cwd: process.cwd(), env: process.env };
-    return (await runContext(argv.slice(1), io)) ?? 0;
+    const code = (await runContext(argv.slice(1), io)) ?? 0;
+    // A hook must end even if the harness never closes the stdin pipe (a pending read keeps the loop alive).
+    if (argv[1] === 'hook') process.exit(code);
+    return code;
   }
 
   let parsed;

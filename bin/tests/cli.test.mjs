@@ -1,9 +1,9 @@
 // Tests for bin/agentic-os.mjs (init / update). Each test runs the CLI in a fresh tmp dir.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
-  mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync,
+  chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -282,5 +282,67 @@ test('init_escreve_bloco_gerado_via_adapters', () => {
     assert.equal(r.code, 0, r.out);
     assert.ok(s.read('AGENTS.md').includes(MARKER_OPEN), 'AGENTS.md has the managed block');
     assert.ok(s.read('CLAUDE.md').includes(MARKER_OPEN), 'CLAUDE.md has the managed block');
+  } finally { s.cleanup(); }
+});
+
+test('update_trata_crlf_como_arquivo_intacto', () => {
+  // A teammate cloning on Windows with core.autocrlf=true gets CRLF files: that is not a dev edit.
+  const s = sandbox();
+  try {
+    assert.equal(run(['init', '--harness', 'claude-code'], s.dir).code, 0);
+    const rels = ['.agentic-os/core/01-judgment.md', '.claude/commands/task.md'];
+    for (const rel of rels) s.write(rel, s.read(rel).replace(/\r?\n/g, '\r\n'));
+    const r = run(['update'], s.dir);
+    assert.equal(r.code, 0, r.out);
+    for (const rel of rels) assert.doesNotMatch(r.out, new RegExp(`editado pelo dev \\(mantido\\): ${rel.replace(/[.]/g, '\\.')}`));
+    assert.match(r.out, /0 editados pelo dev/);
+  } finally { s.cleanup(); }
+});
+
+test('update_da_copia_local_avisa_para_usar_npx_latest', () => {
+  const s = sandbox();
+  try {
+    assert.equal(run(['init', '--harness', 'any'], s.dir).code, 0);
+    const r = runScript(join(s.dir, '.agentic-os', 'bin', 'agentic-os.mjs'), ['update'], s.dir);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(r.out.includes('Esta é a cópia local: para trazer uma versão nova rode npx @felipesbcabral/agentic-os@latest update'), r.out);
+    // The package-root update must not print it.
+    assert.ok(!run(['update'], s.dir).out.includes('Esta é a cópia local'));
+  } finally { s.cleanup(); }
+});
+
+test('init_nao_escreve_em_agents_existente_somente_leitura', () => {
+  // A foreign AGENTS.md must never be opened for writing, and the manifest must still be written.
+  const s = sandbox();
+  try {
+    s.write('AGENTS.md', 'meu');
+    chmodSync(join(s.dir, 'AGENTS.md'), 0o444);
+    const r = run(['init', '--harness', 'any'], s.dir);
+    chmodSync(join(s.dir, 'AGENTS.md'), 0o644);
+    assert.equal(r.code, 0, r.out);
+    assert.equal(s.read('AGENTS.md'), 'meu');
+    assert.ok(s.exists('.agentic-os/manifest.json'));
+  } finally { s.cleanup(); }
+});
+
+test('init_vendoriza_install_md_dos_harnesses', () => {
+  const s = sandbox();
+  try {
+    assert.equal(run(['init', '--harness', 'any'], s.dir).code, 0);
+    assert.ok(s.exists('.agentic-os/adapters/claude-code/INSTALL.md'));
+    assert.ok(s.exists('.agentic-os/adapters/codex/INSTALL.md'));
+  } finally { s.cleanup(); }
+});
+
+test('context_hook_encerra_mesmo_com_stdin_aberto', async () => {
+  const s = sandbox();
+  try {
+    const child = spawn(process.execPath, [CLI, 'context', 'hook', '--event', 'user-prompt'], { cwd: s.dir, stdio: ['pipe', 'pipe', 'pipe'] });
+    // stdin is never closed: the process must still exit by itself.
+    const exited = await new Promise((done) => {
+      const timer = setTimeout(() => { child.kill(); done(false); }, 8000);
+      child.on('exit', () => { clearTimeout(timer); done(true); });
+    });
+    assert.ok(exited, 'hook process stayed alive with an open stdin pipe');
   } finally { s.cleanup(); }
 });
