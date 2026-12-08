@@ -7,7 +7,7 @@ não contém).
 
 Tempo esperado: 1 sessão. Pergunte pouco e em lote; proponha defaults com recomendação.
 
-Instalação mecânica: `npx @felipesbcabral/agentic-os init --harness <claude-code|codex|any>`
+Instalação mecânica: `npx github:felipesbcabral/agentic-os init --harness <claude-code|codex|any>`
 copia o método para `.agentic-os/`, cria `AGENTS.md`, `knowledge/` e, no Claude Code,
 `CLAUDE.md`, `CLAUDE.local.md` e os hooks de contexto. Este documento é a calibração que
 vem depois: transforma a estrutura vazia num sistema que conhece ESTE projeto. Sem o

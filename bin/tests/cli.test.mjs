@@ -305,7 +305,7 @@ test('update_da_copia_local_avisa_para_usar_npx_latest', () => {
     assert.equal(run(['init', '--harness', 'any'], s.dir).code, 0);
     const r = runScript(join(s.dir, '.agentic-os', 'bin', 'agentic-os.mjs'), ['update'], s.dir);
     assert.equal(r.code, 0, r.out);
-    assert.ok(r.out.includes('Esta é a cópia local: para trazer uma versão nova rode npx @felipesbcabral/agentic-os@latest update'), r.out);
+    assert.ok(r.out.includes('Esta é a cópia local: para trazer uma versão nova rode npx github:felipesbcabral/agentic-os update'), r.out);
     // The package-root update must not print it.
     assert.ok(!run(['update'], s.dir).out.includes('Esta é a cópia local'));
   } finally { s.cleanup(); }

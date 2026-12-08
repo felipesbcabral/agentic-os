@@ -25,10 +25,10 @@ e navega a partir dele.
 
 ## Começar em 1 minuto
 
-Na pasta do projeto (vazia ou existente), com Node 20 ou mais novo:
+Na pasta do projeto (vazia ou existente), com Node 20 ou mais novo e git instalados:
 
 ```
-npx @felipesbcabral/agentic-os init --harness claude-code   # ou codex, ou any
+npx github:felipesbcabral/agentic-os init --harness claude-code   # ou codex, ou any
 ```
 
 Depois abra a sua IA na pasta e mande:
@@ -48,7 +48,7 @@ knowledge/                # START-HERE, areas.json, config.json, schema, rules, 
 
 Nada é sobrescrito: arquivo que já existe fica como está e aparece no relatório final
 (`AGENTS.md` ou `CLAUDE.md` existente recebe uma proposta em `.agentic-os/`).
-`npx @felipesbcabral/agentic-os@latest update` traz a versão nova e atualiza só o que o
+`npx github:felipesbcabral/agentic-os update` traz a versão nova e atualiza só o que o
 instalador criou e você não editou; rodar o `update` pela cópia local só regera o bloco.
 `--dry-run` mostra o que seria feito sem escrever nada.
 

@@ -54,7 +54,7 @@ knowledge/
 - **lint**: valida o próprio corpus (formato, ids, áreas, links).
 
 Implementação de referência: o repo entrega uma, instalada pelo
-`npx @felipesbcabral/agentic-os init`:
+`npx github:felipesbcabral/agentic-os init`:
 `node .agentic-os/bin/agentic-os.mjs context pack|gate|verify|adapters|hook`. O projeto
 pode trocá-la por uma na própria stack, desde que mantenha o ciclo e o formato das regras.
 O BOOTSTRAP ainda descreve cada passo como protocolo (a IA executa à mão) para quem não

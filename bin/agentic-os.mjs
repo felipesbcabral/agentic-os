@@ -263,7 +263,7 @@ function printReport(report, { dry, command }) {
   console.log(out.join('\n'));
 }
 
-const LOCAL_COPY_NOTE = 'Esta é a cópia local: para trazer uma versão nova rode npx @felipesbcabral/agentic-os@latest update';
+const LOCAL_COPY_NOTE = 'Esta é a cópia local: para trazer uma versão nova rode npx github:felipesbcabral/agentic-os update';
 
 /** True when this script is the project's own vendored copy (<dir>/.agentic-os), not the npm package. */
 function isLocalCopy(dir) {

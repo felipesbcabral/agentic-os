@@ -3,7 +3,7 @@
 ## Instalação rápida
 
 ```bash
-npx @felipesbcabral/agentic-os init --harness claude-code
+npx github:felipesbcabral/agentic-os init --harness claude-code
 ```
 
 O comando cria `.agentic-os/`, `AGENTS.md`, `CLAUDE.md` (com `@AGENTS.md`) e coloca
