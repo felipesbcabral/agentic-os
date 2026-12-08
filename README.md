@@ -47,9 +47,10 @@ knowledge/                # START-HERE, areas.json, config.json, schema, rules, 
 ```
 
 Nada é sobrescrito: arquivo que já existe fica como está e aparece no relatório final
-(`AGENTS.md` existente recebe uma proposta em `.agentic-os/AGENTS.proposed.md`).
-`node .agentic-os/bin/agentic-os.mjs update` atualiza só o que o instalador criou e você
-não editou. `--dry-run` mostra o que seria feito sem escrever nada.
+(`AGENTS.md` ou `CLAUDE.md` existente recebe uma proposta em `.agentic-os/`).
+`npx @felipesbcabral/agentic-os@latest update` traz a versão nova e atualiza só o que o
+instalador criou e você não editou; rodar o `update` pela cópia local só regera o bloco.
+`--dry-run` mostra o que seria feito sem escrever nada.
 
 Camada de contexto (a mesma de um projeto maduro, sem depender da stack):
 

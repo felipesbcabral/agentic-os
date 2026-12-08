@@ -38,7 +38,8 @@ Regras que não podem ser puladas:
    olho. Relato de subagente, log e exit code são alegação até o artefato ser conferido.
    Subagente nasce com modelo explícito (trocar de modelo no meio perde o cache).
 6. Com `.agentic-os/` no projeto, antes do ACT rode `node .agentic-os/bin/agentic-os.mjs
-   context pack`; no gate, `context gate` e `context verify` (core/09).
+   context pack --task "<tarefa>"`; no gate, `context gate --diff` e `context verify
+   --diff` (core/09).
 7. Solve não-trivial fecha com nota de aprendizado (core/08). Self-review que propuser
    mudança neste protocolo entra no state como proposta (trecho atual / novo / por quê);
    só vira edição com aprovação humana, e cada edição ganha linha datada de changelog.

@@ -77,9 +77,10 @@ Versão do checklist: core@2026-12-08 (deltas de 2026-08-20 abaixo, depois os de
       das pessoais (`CLAUDE.local.md` fora do git): `templates/AGENTS.template.md`.
 - [ ] Lições novas de 2026-12 semeadas na memória do projeto: `../lessons/README.md`.
 
-Atalho para projetos instalados pelo `npx`: `node .agentic-os/bin/agentic-os.mjs update`
-atualiza só os arquivos que o instalador criou e não tocou depois; os editados aparecem no
-relatório para merge manual.
+Atalho para projetos instalados pelo `npx`: `npx @felipesbcabral/agentic-os@latest update`
+traz a versão nova e atualiza só os arquivos que o instalador criou e não tocou depois; os
+editados aparecem no relatório para merge manual. A cópia local (`node .agentic-os/bin/
+agentic-os.mjs update`) não tem versão nova para trazer: só regera o bloco.
 
 ## Anti-padrões do sync
 

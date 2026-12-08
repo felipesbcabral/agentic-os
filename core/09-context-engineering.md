@@ -25,11 +25,14 @@ knowledge/
 
 ## Anatomia de uma regra (o .json que a máquina roteia)
 
-- `id`, `title`, `severity` (critical/N2/...), `triggers` (palavras-chave que roteiam a
-  regra pra uma tarefa), `mustNot` (proibições: viram zonas proibidas do loop),
-  `doesNotApplyWhen` (escopo NEGATIVO: o limite que impede goal-drift),
-  `requiredCases` (casos de teste mínimos, inclusive o caso negativo: provar que o
-  vizinho NÃO mudou), selo `[PROPOSED]` quando é spec acordada ainda não implementada.
+- Obrigatórios: `id`, `title`, `status` (`active`, ou `proposed` quando é spec acordada
+  ainda não implementada), `criticality` (`critical` | `high` | `normal`), `statement` (a
+  regra numa frase), `triggers.keywords` (palavras que roteiam a regra para uma tarefa),
+  `mustNot` (proibições: viram zonas proibidas do loop) e `doesNotApplyWhen` (escopo
+  NEGATIVO: o limite que impede goal-drift).
+- Opcionais: `must`, `triggers.paths` (globs), `allowedException`, `requiredCases` (casos
+  de teste mínimos, inclusive o negativo: provar que o vizinho NÃO mudou). Formato
+  validado por `knowledge/schema/rule.schema.json`.
 - O `.md` irmão conta a história: motivo, exemplos, incidentes ligados.
 - **Regra liga ao teste por marcador**: o ID da regra aparece literalmente num arquivo de
   teste, em qualquer linguagem (trait, tag, nome, comentário). É o que permite gate POR

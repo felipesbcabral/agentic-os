@@ -1,9 +1,21 @@
 {
   "id": "BR-<AREA>-<TOPICO>-<NNN>",
   "title": "<título curto da regra de negócio>",
-  "severity": "critical | high | normal",
   "status": "active | proposed",
-  "triggers": ["<palavra-chave que roteia esta regra pra uma tarefa>", "<sinônimo>"],
+  "criticality": "critical | high | normal",
+  "statement": "<a regra numa frase, verificável>",
+  "triggers": {
+    "keywords": [
+      "<palavra que roteia esta regra para uma tarefa>",
+      "<sinônimo>"
+    ],
+    "paths": [
+      "<glob opcional de arquivos que acionam a regra, ex.: src/pagamento/**>"
+    ]
+  },
+  "must": [
+    "<obrigação explícita (opcional)>"
+  ],
   "mustNot": [
     "<proibição explícita: vira zona proibida do loop>"
   ],
@@ -14,9 +26,5 @@
     "<caso de teste mínimo 1>",
     "<caso NEGATIVO: provar que o vizinho não mudou>"
   ],
-  "testMarker": "BusinessRule=<ID> (trait/tag na classe de teste que prova esta regra)",
-  "links": {
-    "doc": "BR-<AREA>-<TOPICO>-<NNN>.md",
-    "incidents": []
-  }
+  "$comment": "O teste que prova a regra cita o ID literalmente (trait, tag, nome ou comentário). Formato completo: knowledge/schema/rule.schema.json."
 }
