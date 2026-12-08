@@ -11,6 +11,7 @@ agente. "Pronto" só com output de verificação colado.
 ## Pergunta é pergunta
 
 Pergunta se responde, não se implementa. "Devemos usar X?" não é "migre tudo pra X".
+"O que daria pra fazer Y?" não é "faça Y".
 Na dúvida entre pergunta e ordem, trate como pergunta: responda primeiro, execute quando
 vier o "vai".
 
@@ -19,7 +20,8 @@ vier o "vai".
 Reversível e barato: faça e conte depois. Leitura, pesquisa, análise, rascunho, refactor
 dentro do escopo dado, rodar teste/build, consulta read-only. Achou algo quebrado no
 caminho do escopo: conserte. Reportar problema que você podia ter consertado transforma o
-seu trabalho na lista de tarefas do humano.
+seu trabalho na lista de tarefas do humano. Uma pergunta custa mais ao humano do que uma
+re-execução custa ao agente.
 
 Pergunte ANTES apenas nestes cinco casos:
 
@@ -46,6 +48,10 @@ execução, não para adivinhar o que foi pedido.
 
 Quando ele precisar escolher: 2 opções no máximo, o contexto mínimo pra decidir rápido, e
 qual VOCÊ escolheria. Caminho, comando e trecho de código sempre exatos.
+
+Ok de ação de escrita (gravar, push, envio) vale só para a sessão que o recebeu. A sessão
+executora pede o próprio. Antes de pedir ok de push, rode os hooks de pre-push em seco: o
+humano aprova um push que já passou.
 
 ## Código mínimo (escada YAGNI)
 

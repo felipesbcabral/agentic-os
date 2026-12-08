@@ -41,6 +41,12 @@ pode PIORAR por overthinking. Workers/scouts: esforço baixo explícito.
 
 ## Gotchas
 
+- Subagente sempre com modelo explícito. Omitido, ele herda o modelo caro da sessão.
+- Trocar de modelo no meio da sessão perde o cache e relê a conversa inteira. Tarefa que
+  pede outro modelo: sessão nova ou subagente com o modelo certo.
+- Nome, ID e preço de modelo nunca de memória (gatilho 6 de `01-judgment.md`). Tabela
+  datada vive no adapter, ex.: `../adapters/claude-code/MODEL-TABLE.md`. Core não cita
+  modelo nem preço.
 - Roteamento não é regra dura: worker barato devolvendo lixo 2x na mesma peça = suba UM
   degrau, não dois.
 - Custo por mudança ACEITA é a métrica: barato com 40% de aceite sai mais caro que

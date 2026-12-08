@@ -28,6 +28,10 @@
   estreito que ainda reprova trabalho ruim.
 - **Verificação "por cheiro"**: um segundo agente "dando uma olhada" sem gate objetivo é
   opinião, não verificação.
+- **Veredito decidido a olho**: a ferramenta de prova imprime o veredito literal
+  (PASS/FAIL). O agente não declara verde lendo saída longa.
+- **Alegação como prova**: relato de subagente, log e exit code são alegação. O verde vem
+  do artefato conferido.
 
 ## Padrões de verify (escolha pelo risco)
 
@@ -38,6 +42,9 @@
   performa?): diversidade pega o que N checks idênticos nunca pegam.
 - **Grounded**: verificador cita `arquivo:linha`/fonte e consulta o grafo de código antes
   de confirmar. Sem citação = achado não entra no merge.
+- **Prova por troca ou mutação**: faça uma troca de sanidade antes (uma que PRECISA mudar
+  o resultado; se não mudou, a prova não enxerga o que você acha). Grave a lista de
+  restauração por arquivo antes de rodar o script. Um mutante por cláusula da regra.
 
 ## Classificação de achados do checker
 

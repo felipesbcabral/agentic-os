@@ -85,6 +85,14 @@ aprova. Memória que só cresce vira ruído; memória consolidada vira compress�
 experiência. Auditoria de uso (quantos artefatos foram de fato invocados nas últimas N
 sessões) é o instrumento de poda do resto do sistema.
 
+Antes de qualquer consolidação automática, a memória vive num git local próprio, com
+rollback por arquivo. Passe que altera memória sem esse rastro não roda.
+
+Dreaming de transcripts: minere erro de ferramenta, rejeição e correção que se repetem
+ENTRE sessões (o que aparece uma vez é ruído). O cético tenta matar cada proposta. Proposta
+de hook que bloqueia só entra com replay contra o histórico e o denominador: quantas
+chamadas boas ele bloquearia, em quantas no total.
+
 Disciplina do passe (aprendida do ai-memory/Akita):
 - **Lint mecânico primeiro**: frontmatter válido, TTL vencido, órfã sem linha no índice.
   O que é mecânico não gasta julgamento.
@@ -94,3 +102,23 @@ Disciplina do passe (aprendida do ai-memory/Akita):
   proposta, motivo) e não volta sem evidência NOVA. Sem isso o passe re-propõe a mesma
   coisa toda rodada e queima a paciência do aprovador.
 - **História nunca some sem rastro**: fusão/archive/superseded, nunca deleção cega.
+
+## Promoção para o repo base
+
+Lição que nasceu num projeto só sobe para o repo base quando repetiu em 2+ projetos ou é
+claramente genérica. Caminho:
+
+```mermaid
+flowchart LR
+  S[Sessão de trabalho] --> M[Memória do projeto: lição com Why e How]
+  M --> X{Repetiu em 2+ projetos ou é claramente genérica?}
+  X -- não --> M
+  X -- sim --> G[Reescreve sem nome de projeto, cliente ou ferramenta privada]
+  G --> V{validate-agentic-os: genericidade OK?}
+  V -- FAIL --> G
+  V -- OK --> PR[PR no repo base, revisão humana]
+  PR --> U[UPGRADE.md ganha o delta com data]
+  U --> Y[Projetos rodam o sync e herdam]
+```
+
+Cadência sugerida: revisão mensal, junto da consolidação.
