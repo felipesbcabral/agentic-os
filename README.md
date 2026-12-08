@@ -25,44 +25,65 @@ e navega a partir dele.
 
 ## Começar em 1 minuto
 
-Na pasta do projeto (vazia ou existente), com Node 20 ou mais novo e git instalados:
+Precisa de Node 20 ou mais novo e git (o `npx` clona este repositório).
 
-```
-npx github:felipesbcabral/agentic-os init --harness claude-code   # ou codex, ou any
-```
+1. **Instale.** Na pasta do projeto, vazia ou já com código:
 
-Depois abra a sua IA na pasta e mande:
-`Leia .agentic-os/bootstrap/BOOTSTRAP.md e converta o agentic-os para este projeto.`
+   ```
+   npx github:felipesbcabral/agentic-os init --harness claude-code   # ou codex, ou any
+   ```
 
-O `init` cria:
+   `--dry-run` mostra o que seria feito sem escrever nada.
 
-```
-AGENTS.md                 # instruções do time; o topo é um bloco gerado do corpus
-CLAUDE.md                 # @AGENTS.md + bloco gerado (claude-code)
-CLAUDE.local.md           # preferências pessoais, já no .gitignore (claude-code)
-.agentic-os/              # o método copiado para o projeto: core, lessons, bootstrap, CLI
-.claude/                  # skills, /task e os hooks de contexto (claude-code)
-knowledge/                # START-HERE, areas.json, config.json, schema, rules, modules,
-                          # decisions, incidents, task-packets
-```
+2. **Confira o que o `init` criou.**
 
-Nada é sobrescrito: arquivo que já existe fica como está e aparece no relatório final
-(`AGENTS.md` ou `CLAUDE.md` existente recebe uma proposta em `.agentic-os/`).
-`npx github:felipesbcabral/agentic-os update` traz a versão nova e atualiza só o que o
-instalador criou e você não editou; rodar o `update` pela cópia local só regera o bloco.
-`--dry-run` mostra o que seria feito sem escrever nada.
+   ```
+   AGENTS.md                 # instruções do time; o topo é um bloco gerado do corpus
+   CLAUDE.md                 # @AGENTS.md + bloco gerado (claude-code)
+   CLAUDE.local.md           # preferências pessoais, já no .gitignore (claude-code)
+   .agentic-os/              # o método copiado para o projeto: core, lessons, bootstrap, CLI
+   .claude/                  # skills, /task e os hooks de contexto (claude-code)
+   knowledge/                # START-HERE, areas.json, config.json, schema, rules, modules,
+                             # decisions, incidents, task-packets
+   ```
 
-Camada de contexto (a mesma de um projeto maduro, sem depender da stack):
+   Nada é sobrescrito: arquivo que já existe fica como está e aparece no relatório final.
+   `AGENTS.md` ou `CLAUDE.md` existente recebe uma proposta em `.agentic-os/` para você
+   incorporar na mão.
 
-```
-node .agentic-os/bin/agentic-os.mjs context pack --task "<tarefa>"   # regras que valem para a tarefa
-node .agentic-os/bin/agentic-os.mjs context gate --diff               # gate da área tocada
-node .agentic-os/bin/agentic-os.mjs context verify --diff             # prova por regra antes do PR
-node .agentic-os/bin/agentic-os.mjs context adapters                  # regera o bloco do AGENTS/CLAUDE
-```
+3. **Converta o método para o projeto.** Abra a sua IA na pasta e mande:
+   `Leia .agentic-os/bootstrap/BOOTSTRAP.md e converta o agentic-os para este projeto.`
 
-No Claude Code, o hook roda o `context hook` a cada mensagem e injeta só as regras que
-casaram; sem regra que case, não imprime nada.
+4. **Escreva as regras que não podem quebrar.** Cada regra é um JSON em `knowledge/rules/`,
+   no formato de `knowledge/schema/rule.schema.json`. Depois de criar ou mudar uma regra,
+   regere o bloco do `AGENTS.md` e do `CLAUDE.md`:
+
+   ```
+   node .agentic-os/bin/agentic-os.mjs context adapters
+   ```
+
+   No Claude Code, o hook roda o `context hook` a cada mensagem e injeta só as regras ativas cujas
+   palavras-chave aparecem no prompt; sem regra que case, não imprime nada.
+
+5. **Use a camada de contexto no dia a dia.** É a mesma de um projeto maduro, sem depender
+   da stack:
+
+   ```
+   node .agentic-os/bin/agentic-os.mjs context pack --task "<tarefa>"   # regras que valem para a tarefa
+   node .agentic-os/bin/agentic-os.mjs context gate --diff               # gate da área tocada
+   node .agentic-os/bin/agentic-os.mjs context verify --diff             # prova por regra antes do PR
+   ```
+
+   O `verify` dá FAIL quando uma regra crítica ativa não tem nenhum teste que cite o ID dela.
+
+6. **Atualize quando sair versão nova.**
+
+   ```
+   npx github:felipesbcabral/agentic-os update
+   ```
+
+   Só muda o que o instalador criou e você não editou. Rodar o `update` pela cópia local
+   (`node .agentic-os/bin/agentic-os.mjs update`) só regera o bloco.
 
 Só as skills, sem o resto do sistema: `npx skills add felipesbcabral/agentic-os`.
 
