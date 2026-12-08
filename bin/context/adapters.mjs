@@ -54,11 +54,13 @@ export const hasBlock = (content) => {
   return s !== -1 && content.indexOf(BLOCK_END) > s;
 };
 
-/** writeAdapters(root, { harness }) -> { changed: string[] } (relative paths). */
-export function writeAdapters(root, { harness = 'any' } = {}) {
+/** writeAdapters(root, { harness, skip }) -> { changed: string[] } (relative paths). `skip` paths are never written. */
+export function writeAdapters(root, { harness = 'any', skip = [] } = {}) {
   const block = buildBlock(loadCorpus(root));
   const targets = ['AGENTS.md'];
   if (harness === 'claude-code' || existsSync(join(root, 'CLAUDE.md'))) targets.push('CLAUDE.md');
+  const skipped = new Set(skip);
+  for (let i = targets.length - 1; i >= 0; i--) if (skipped.has(targets[i])) targets.splice(i, 1);
   const changed = [];
   for (const rel of targets) {
     const p = join(root, rel);

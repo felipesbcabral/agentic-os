@@ -63,17 +63,26 @@ export function runVerify(corpus, { diff = false, base } = {}, io) {
 
   // Generated blocks must exist; a stale block is only a warning.
   const expected = buildBlock(corpus);
+  let claudeHarness = false;
+  try { claudeHarness = JSON.parse(readFileSync(join(corpus.root, '.agentic-os', 'manifest.json'), 'utf8')).harness === 'claude-code'; } catch { /* no manifest */ }
   for (const rel of ['AGENTS.md', 'CLAUDE.md']) {
     const p = join(corpus.root, rel);
     if (!existsSync(p)) { if (rel === 'AGENTS.md') error(rel, 'arquivo ausente, rode `context adapters`'); continue; }
     const text = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-    if (!hasBlock(text)) { error(rel, 'sem bloco gerado, rode `context adapters`'); continue; }
+    if (!hasBlock(text)) {
+      // The installer leaves a team CLAUDE.md alone outside the claude-code harness, so a missing
+      // block is only an error when the install owns the file or a marker shows it did before.
+      const owned = rel === 'AGENTS.md' || claudeHarness || text.includes(BLOCK_BEGIN) || text.includes(BLOCK_END);
+      (owned ? error : warn)(rel, 'sem bloco gerado, rode `context adapters`');
+      continue;
+    }
     const current = text.slice(text.indexOf(BLOCK_BEGIN), text.indexOf(BLOCK_END) + BLOCK_END.length);
     if (current !== expected) warn(rel, 'bloco gerado desatualizado, rode `context adapters`');
   }
 
   if (diff || base) {
-    const files = changedFiles(corpus.root, base ?? 'HEAD');
+    let files;
+    try { files = changedFiles(corpus.root, base ?? 'HEAD'); } catch (e) { error('git', e.message); return finish(); }
     if (files === null) { error('git', '--diff/--base exigem um repositório git'); return finish(); }
     // A critical active rule reached by the diff without a marked test is already an
     // ERROR above (marker check is global), so only new/changed rules need a diff-level proof.

@@ -5,9 +5,11 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { Readable } from 'node:stream';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { runContext } from '../context/index.mjs';
 import { writeAdapters } from '../context/adapters.mjs';
+import { changedFiles } from '../context/route.mjs';
 
 // ---- helpers ----------------------------------------------------------------
 const mk = () => mkdtempSync(join(tmpdir(), 'aos-ctx-'));
@@ -41,11 +43,12 @@ function fx({ rules = [], areas, tests = {}, config, adapters = true } = {}) {
   return root;
 }
 
-async function run(root, args, stdin = '') {
+async function run(root, args, stdin = '', extra = {}) {
   let out = '';
   let err = '';
   const sink = (kind) => ({ write: (s) => { if (kind === 'o') out += s; else err += s; return true; } });
   const code = await runContext(args, {
+    ...extra,
     cwd: root,
     stdin: Readable.from(stdin === '' ? [] : [stdin]),
     stdout: sink('o'),
@@ -189,6 +192,22 @@ test('gate_diff_roda_area_tocada', async () => {
   assert.equal(code, 0);
 });
 
+test('gate_saida_grande_nao_estoura_buffer', async () => {
+  const big = `node -e "process.stdout.write('x'.repeat(2000000))"`;
+  const root = fx({ rules: [rule('BR-X-001')], areas: billing({ build: big }) });
+  const { out, code } = await run(root, ['gate', '--area', 'billing']);
+  assert.match(out, /build: PASS[\s\S]*GATE: PASS/);
+  assert.equal(code, 0);
+});
+
+test('gate_areas_json_invalido_mostra_erro_real', async () => {
+  const root = fx({ rules: [rule('BR-X-001')] });
+  put(root, 'knowledge/areas.json', '{ quebrado');
+  const { out, err, code } = await run(root, ['gate', '--area', 'billing']);
+  assert.match(out + err, /knowledge\/areas\.json: JSON inválido/);
+  assert.equal(code, 1);
+});
+
 test('gate_area_desconhecida_retorna_2', async () => {
   const root = fx({ rules: [rule('BR-X-001')], areas: billing() });
   const { out, code } = await run(root, ['gate', '--area', 'nope']);
@@ -236,8 +255,17 @@ test('json_invalido_reprova_com_nome_do_arquivo', async () => {
   assert.equal(code, 1);
 });
 
+test('claude_md_sem_bloco_so_avisa_fora_do_harness_claude', async () => {
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked });
+  put(root, 'CLAUDE.md', '# time\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /WARN CLAUDE\.md: sem bloco gerado/);
+  assert.equal(code, 0);
+});
+
 test('claude_md_sem_bloco_reprova', async () => {
   const root = fx({ rules: [rule('BR-X-001')], tests: marked });
+  put(root, '.agentic-os/manifest.json', { harness: 'claude-code' });
   put(root, 'CLAUDE.md', '# time\n');
   const { out, code } = await run(root, ['verify']);
   assert.match(out, /ERROR CLAUDE\.md: sem bloco gerado/);
@@ -292,7 +320,53 @@ test('verify_base_compara_contra_ref', async () => {
   assert.equal(code, 0);
 });
 
+test('claude_md_com_marcador_quebrado_reprova_sem_manifest', async () => {
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked });
+  put(root, 'CLAUDE.md', '<!-- AGENTIC-OS-CONTEXT -->\nsem fim\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR CLAUDE\.md: sem bloco gerado/);
+  assert.equal(code, 1);
+});
+
+test('verify_base_inexistente_vira_erro_nao_pass', async () => {
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked });
+  gitInit(root);
+  const { out, code } = await run(root, ['verify', '--base', 'origin/main']);
+  assert.match(out, /ref origin\/main não encontrada/);
+  assert.doesNotMatch(out, /VERIFY: PASS/);
+  assert.equal(code, 1);
+});
+
+test('changed_files_preserva_acento_e_espaco_no_nome', () => {
+  const root = mk();
+  put(root, 'src/Orçamento x/a.ts', '1');
+  gitInit(root);
+  put(root, 'src/Orçamento x/a.ts', '2');
+  put(root, 'src/Orçamento x/novo é.ts', '3');
+  assert.deepEqual(changedFiles(root), ['src/Orçamento x/a.ts', 'src/Orçamento x/novo é.ts']);
+});
+
+test('changed_files_relativo_quando_projeto_e_subpasta', () => {
+  const top = mk();
+  const sub = join(top, 'pkg');
+  put(sub, 'src/billing/a.ts', '1');
+  put(top, 'outro/b.ts', '1');
+  gitInit(top);
+  put(sub, 'src/billing/a.ts', '2');
+  put(top, 'outro/b.ts', '2');
+  put(sub, 'src/billing/novo.ts', '3');
+  assert.deepEqual(changedFiles(sub), ['src/billing/a.ts', 'src/billing/novo.ts']);
+});
+
 // ---- Task 24: adapters --------------------------------------------------------
+test('adapters_skip_nao_toca_arquivo_listado', () => {
+  const root = fx({ rules: [rule('BR-X-001')], adapters: false });
+  put(root, 'CLAUDE.md', 'regra do time\n');
+  const { changed } = writeAdapters(root, { harness: 'claude-code', skip: ['CLAUDE.md'] });
+  assert.equal(read(root, 'CLAUDE.md'), 'regra do time\n');
+  assert.deepEqual(changed, ['AGENTS.md']);
+});
+
 const BEGIN = '<!-- AGENTIC-OS-CONTEXT -->';
 const END = '<!-- /AGENTIC-OS-CONTEXT -->';
 const block = (t) => t.slice(t.indexOf(BEGIN), t.indexOf(END) + END.length);
@@ -371,6 +445,35 @@ test('hook_injeta_regra_que_casou', async () => {
   assert.match(out, /PROIBIDO/);
   assert.match(out, /FORA DE ESCOPO/);
   assert.match(out, /npm test -- billing/);
+});
+
+test('hook_usa_claude_project_dir_quando_cwd_e_subpasta', async () => {
+  const root = fx({ rules: [rule('BR-X-001')] });
+  const sub = join(root, 'src', 'deep');
+  mkdirSync(sub, { recursive: true });
+  const stdin = JSON.stringify({ prompt: 'vou mexer no pagamento' });
+  const viaEnv = await run(sub, ['hook', '--event', 'user-prompt'], stdin, { env: { CLAUDE_PROJECT_DIR: root } });
+  assert.match(viaEnv.out, /BR-X-001/);
+  const viaStdin = await run(sub, ['hook', '--event', 'user-prompt'],
+    JSON.stringify({ prompt: 'vou mexer no pagamento', cwd: root }), { env: {} });
+  assert.match(viaStdin.out, /BR-X-001/);
+});
+
+test('hook_nao_prende_o_processo_com_stdin_aberto', async () => {
+  const root = fx({ rules: [rule('BR-X-001')] });
+  const script = join(root, 'run-hook.mjs');
+  const idx = pathToFileURL(join(import.meta.dirname, '..', 'context', 'index.mjs')).href;
+  put(root, 'run-hook.mjs',
+    `import { runContext } from ${JSON.stringify(idx)};\n` +
+    `await runContext(['hook', '--event', 'user-prompt'], { cwd: process.argv[2], stdin: process.stdin, stdout: process.stdout, stderr: process.stderr });\n`);
+  const t0 = Date.now();
+  const child = spawn(process.execPath, [script, root], { stdio: ['pipe', 'ignore', 'ignore'] });
+  const exited = await new Promise((res) => {
+    const timer = setTimeout(() => { child.kill(); res(false); }, 3000);
+    child.on('exit', () => { clearTimeout(timer); res(true); });
+  });
+  assert.ok(exited, 'processo do hook não encerrou com stdin aberto');
+  assert.ok(Date.now() - t0 < 3000);
 });
 
 test('hook_sem_match_nao_imprime_nada', async () => {
