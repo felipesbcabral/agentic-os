@@ -72,6 +72,22 @@ export function caseTwin(root, rel) {
   return differs ? found.join('/') : null;
 }
 
+/** Lines of a markdown text outside fenced code blocks (``` or ~~~): examples are not instructions. */
+export function linesOutsideFences(text) {
+  const out = [];
+  let fence = null;
+  for (const line of text.split(/\r?\n/)) {
+    const s = line.trim();
+    if (s.startsWith('```') || s.startsWith('~~~')) {
+      const mark = s.slice(0, 3);
+      fence = fence === mark ? null : (fence ?? mark);
+      continue;
+    }
+    if (!fence) out.push(line);
+  }
+  return out;
+}
+
 const isStrArray = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 function parseJson(path) {

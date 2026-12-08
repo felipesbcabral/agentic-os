@@ -499,6 +499,20 @@ test('verify_bloco_duplicado_em_claude_que_importa_agents_avisa', async () => {
   assert.equal(code, 0);
 });
 
+test('import_de_agents_em_bloco_de_codigo_nao_conta', async () => {
+  // A documented example is not an import: the block must stay, and verify must still require it.
+  const example = '# time\n\n```\n@AGENTS.md\n```\n';
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked, adapters: false });
+  put(root, 'CLAUDE.md', example);
+  writeAdapters(root, { harness: 'claude-code' });
+  assert.match(read(root, 'CLAUDE.md'), /^<!-- AGENTIC-OS-CONTEXT -->/);
+  put(root, '.agentic-os/manifest.json', { harness: 'claude-code' });
+  put(root, 'CLAUDE.md', example);
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR CLAUDE\.md: sem bloco gerado/);
+  assert.equal(code, 1);
+});
+
 /** Makes `dir` case-sensitive where the OS allows (Linux already is). False when it cannot. */
 const caseSensitive = (dir) => process.platform === 'linux'
   || (process.platform === 'win32' && spawnSync('fsutil.exe', ['file', 'setCaseSensitiveInfo', dir, 'enable']).status === 0);
@@ -536,6 +550,17 @@ test('verify_links_ignora_web_ancora_placeholder_e_codigo', async () => {
   const { out, code } = await run(root, ['verify']);
   assert.doesNotMatch(out, /link quebrado/);
   assert.equal(code, 0);
+});
+
+test('verify_link_com_parenteses_balanceados_no_destino', async () => {
+  // CommonMark keeps balanced parentheses in a link destination.
+  const root = fx();
+  put(root, 'knowledge/modules/guide(v2).md', '# Guia\n');
+  put(root, 'knowledge/modules/a.md', '# A\n\n[guia](guide(v2).md) e [falta](nao(v2).md).\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.doesNotMatch(out, /link quebrado -> guide/);
+  assert.match(out, /ERROR knowledge\/modules\/a\.md: link quebrado -> nao\(v2\)\.md/);
+  assert.equal(code, 1);
 });
 
 test('verify_import_quebrado_em_claude_reprova', async () => {

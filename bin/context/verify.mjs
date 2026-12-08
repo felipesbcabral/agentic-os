@@ -2,13 +2,34 @@
 // Output ends with `VERIFY: PASS` or `VERIFY: FAIL (<n> erros)`.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { caseTwin, matchesAnyGlob, walkFiles } from './corpus.mjs';
+import { caseTwin, linesOutsideFences, matchesAnyGlob, walkFiles } from './corpus.mjs';
 import { changedFiles } from './route.mjs';
 import { buildBlock, hasBlock, importsAgents, stripBlock, BLOCK_BEGIN, BLOCK_END } from './adapters.mjs';
 
 const ENTRY_FILES = ['AGENTS.md', 'CLAUDE.md'];
-const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 const IMPORT = /^@(\S+\.md)\s*$/;
+
+/** Destinations of inline links `[text](dest)`. Balanced parentheses stay in the destination (CommonMark). */
+function linkTargets(line) {
+  const out = [];
+  let i = line.indexOf('](');
+  while (i !== -1) {
+    let j = i + 2;
+    let depth = 0;
+    let dest = '';
+    for (; j < line.length; j++) {
+      const c = line[j];
+      if (c === '\\' && j + 1 < line.length) { dest += line[++j]; continue; }
+      if (/\s/.test(c)) break;
+      if (c === '(') depth++;
+      else if (c === ')') { if (depth === 0) break; depth--; }
+      dest += c;
+    }
+    if (dest) out.push(dest);
+    i = line.indexOf('](', j);
+  }
+  return out;
+}
 
 /**
  * Relative markdown links and @imports in `rel` that do not resolve. Web links, anchors, absolute
@@ -24,18 +45,10 @@ function brokenLinks(root, rel) {
     try { decoded = decodeURIComponent(path); } catch { /* keep the raw path */ }
     if (!existsSync(resolve(base, decoded))) broken.push(target);
   };
-  let fence = null;
-  for (const line of readFileSync(join(root, rel), 'utf8').split(/\r?\n/)) {
-    const s = line.trim();
-    if (s.startsWith('```') || s.startsWith('~~~')) {
-      const mark = s.slice(0, 3);
-      fence = fence === mark ? null : (fence ?? mark);
-      continue;
-    }
-    if (fence) continue;
-    const imp = IMPORT.exec(s);
+  for (const line of linesOutsideFences(readFileSync(join(root, rel), 'utf8'))) {
+    const imp = IMPORT.exec(line.trim());
     if (imp) check(imp[1]);
-    for (const m of line.replace(/`[^`]*`/g, '').matchAll(LINK)) check(m[1]);
+    for (const target of linkTargets(line.replace(/`[^`]*`/g, ''))) check(target);
   }
   return broken;
 }

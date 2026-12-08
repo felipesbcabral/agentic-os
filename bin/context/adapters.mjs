@@ -1,7 +1,7 @@
 // Generated instruction block for AGENTS.md / CLAUDE.md, rebuilt from the corpus.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { caseTwin, loadCorpus } from './corpus.mjs';
+import { caseTwin, linesOutsideFences, loadCorpus } from './corpus.mjs';
 import { sortRules } from './route.mjs';
 
 export const BLOCK_BEGIN = '<!-- AGENTIC-OS-CONTEXT -->';
@@ -62,8 +62,12 @@ export function stripBlock(content) {
   return content.slice(0, start) + content.slice(end + BLOCK_END.length).replace(/^(\r?\n){1,2}/, '');
 }
 
-/** True when the file pulls AGENTS.md in (Claude Code import), so the block already reaches it from there. */
-export const importsAgents = (content) => /^@(?:\.\/)?AGENTS\.md[ \t]*$/m.test(stripBlock(content).replace(/\r/g, ''));
+/**
+ * True when the file pulls AGENTS.md in (Claude Code import), so the block already reaches it from
+ * there. An example inside fenced code is not an import.
+ */
+export const importsAgents = (content) =>
+  linesOutsideFences(stripBlock(content)).some((line) => /^@(?:\.\/)?AGENTS\.md[ \t]*$/.test(line));
 
 /**
  * writeAdapters(root, { harness, skip }) -> { changed, skipped } (relative paths / messages).
