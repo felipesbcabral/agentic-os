@@ -1,7 +1,7 @@
 // Generated instruction block for AGENTS.md / CLAUDE.md, rebuilt from the corpus.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadCorpus } from './corpus.mjs';
+import { caseTwin, linesOutsideFences, loadCorpus } from './corpus.mjs';
 import { sortRules } from './route.mjs';
 
 export const BLOCK_BEGIN = '<!-- AGENTIC-OS-CONTEXT -->';
@@ -54,19 +54,46 @@ export const hasBlock = (content) => {
   return s !== -1 && content.indexOf(BLOCK_END) > s;
 };
 
-/** writeAdapters(root, { harness, skip }) -> { changed: string[] } (relative paths). `skip` paths are never written. */
+/** The text without the generated block and the blank lines its insertion added after it. */
+export function stripBlock(content) {
+  const start = content.indexOf(BLOCK_BEGIN);
+  const end = content.indexOf(BLOCK_END);
+  if (start === -1 || end < start) return content;
+  return content.slice(0, start) + content.slice(end + BLOCK_END.length).replace(/^(\r?\n){1,2}/, '');
+}
+
+/**
+ * True when the file pulls AGENTS.md in (Claude Code import), so the block already reaches it from
+ * there. An example inside fenced code is not an import.
+ */
+export const importsAgents = (content) =>
+  linesOutsideFences(stripBlock(content)).some((line) => /^@(?:\.\/)?AGENTS\.md[ \t]*$/.test(line));
+
+/**
+ * writeAdapters(root, { harness, skip }) -> { changed, skipped } (relative paths / messages).
+ * `skip` paths are never written. A CLAUDE.md that imports AGENTS.md gets no second copy of the
+ * block (one home per fact); a new CLAUDE.md is created as that one-line import.
+ */
 export function writeAdapters(root, { harness = 'any', skip = [] } = {}) {
   const block = buildBlock(loadCorpus(root));
   const targets = ['AGENTS.md'];
   if (harness === 'claude-code' || existsSync(join(root, 'CLAUDE.md'))) targets.push('CLAUDE.md');
-  const skipped = new Set(skip);
-  for (let i = targets.length - 1; i >= 0; i--) if (skipped.has(targets[i])) targets.splice(i, 1);
+  const skipSet = new Set(skip);
   const changed = [];
+  const skipped = [];
+  let agentsHasBlock = false;
   for (const rel of targets) {
+    if (skipSet.has(rel)) continue;
+    const twin = caseTwin(root, rel);
+    if (twin) { skipped.push(`${twin} (difere de ${rel} só na caixa: renomeie para ${rel})`); continue; }
     const p = join(root, rel);
     const before = existsSync(p) ? readFileSync(p, 'utf8') : '';
-    const after = applyBlock(before, block);
+    let after;
+    if (rel === 'CLAUDE.md' && agentsHasBlock && !before.trim()) after = '@AGENTS.md\n';
+    else if (rel === 'CLAUDE.md' && agentsHasBlock && importsAgents(before)) after = stripBlock(before);
+    else after = applyBlock(before, block);
+    if (rel === 'AGENTS.md') agentsHasBlock = true;
     if (after !== before) { writeFileSync(p, after); changed.push(rel); }
   }
-  return { changed };
+  return { changed, skipped };
 }

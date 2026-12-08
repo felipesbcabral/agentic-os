@@ -8,6 +8,9 @@ export const DEFAULT_TEST_GLOBS = [
   '**/*_test.go', '**/*Tests.cs', '**/*Test.java', '**/tests/**',
 ];
 
+/** Hand-written lines an entry file (AGENTS.md, CLAUDE.md) may hold outside the generated block. */
+export const DEFAULT_ENTRY_MAX_LINES = 60;
+
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'obj', 'dist', '.agentic-os']);
 const STATUSES = ['active', 'proposed'];
 const CRITICALITIES = ['critical', 'high', 'normal'];
@@ -45,6 +48,42 @@ export function walkFiles(root, dir = '') {
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) { if (!IGNORED_DIRS.has(e.name)) out.push(...walkFiles(root, rel)); }
     else if (e.isFile()) out.push(rel);
+  }
+  return out;
+}
+
+/**
+ * The existing path (or leading part of it) that differs from `rel` only by letter case, else null.
+ * A case-sensitive disk lets both names coexist, and they collide on a Windows or macOS clone.
+ */
+export function caseTwin(root, rel) {
+  let dir = root;
+  const found = [];
+  let differs = false;
+  for (const seg of rel.split('/')) {
+    let names;
+    try { names = readdirSync(dir); } catch { break; }
+    const name = names.includes(seg) ? seg : names.find((n) => n.toLowerCase() === seg.toLowerCase());
+    if (name === undefined) break;
+    if (name !== seg) differs = true;
+    found.push(name);
+    dir = join(dir, name);
+  }
+  return differs ? found.join('/') : null;
+}
+
+/** Lines of a markdown text outside fenced code blocks (``` or ~~~): examples are not instructions. */
+export function linesOutsideFences(text) {
+  const out = [];
+  let fence = null;
+  for (const line of text.split(/\r?\n/)) {
+    const s = line.trim();
+    if (s.startsWith('```') || s.startsWith('~~~')) {
+      const mark = s.slice(0, 3);
+      fence = fence === mark ? null : (fence ?? mark);
+      continue;
+    }
+    if (!fence) out.push(line);
   }
   return out;
 }
@@ -106,11 +145,12 @@ function loadAreas(root, errors) {
 function loadConfig(root, errors) {
   const file = 'knowledge/config.json';
   const p = join(root, file);
-  const config = { testGlobs: DEFAULT_TEST_GLOBS };
+  const config = { testGlobs: DEFAULT_TEST_GLOBS, entryMaxLines: DEFAULT_ENTRY_MAX_LINES };
   if (!existsSync(p)) return config;
   const { value, error } = parseJson(p);
   if (error) { errors.push({ file, why: error }); return config; }
   if (value && isStrArray(value.testGlobs) && value.testGlobs.length) config.testGlobs = value.testGlobs;
+  if (Number.isInteger(value?.entryMaxLines) && value.entryMaxLines > 0) config.entryMaxLines = value.entryMaxLines;
   return config;
 }
 

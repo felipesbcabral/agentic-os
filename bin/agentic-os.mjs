@@ -80,7 +80,8 @@ function readPackaged(rel, { resolvePlaceholder = false } = {}) {
 /** Files mirrored into <project>/.agentic-os/ with the same layout as the package. */
 function vendorEntries() {
   const rels = [
-    'bin/agentic-os.mjs', 'package.json', 'bootstrap/BOOTSTRAP.md', 'bootstrap/UPGRADE.md', 'adapters/any-llm/PROTOCOL.md',
+    'bin/agentic-os.mjs', 'package.json', 'bootstrap/BOOTSTRAP.md', 'bootstrap/UPGRADE.md', 'bootstrap/RESTRUCTURE.md',
+    'adapters/any-llm/PROTOCOL.md',
     // BOOTSTRAP points to these, so they must exist in the vendored copy.
     'adapters/claude-code/INSTALL.md', 'adapters/codex/INSTALL.md',
   ];
@@ -155,6 +156,12 @@ function applyEntry(entry, ctx, { seed = false } = {}) {
   const abs = join(dir, entry.rel);
   const hash = sha256(entry.content);
   if (!existsSync(abs)) {
+    // On a case-sensitive disk a name that differs only in case would sit beside the dev's file.
+    const twin = ctx.caseTwin(dir, entry.rel);
+    if (twin) {
+      report.skipped.push(`${entry.rel} (colide com ${twin}: os nomes só diferem na caixa)`);
+      return 'skipped';
+    }
     if (!dry) writeFileEnsured(abs, entry.content);
     files[entry.rel] = hash;
     report.created.push(entry.rel);
@@ -276,8 +283,10 @@ function isLocalCopy(dir) {
 
 async function install(command, dir, harness, dry) {
   const old = loadManifest(dir);
+  const corpusModule = join(dirname(SELF), 'context', 'corpus.mjs');
+  const caseTwin = existsSync(corpusModule) ? (await import('./context/corpus.mjs')).caseTwin : () => null;
   const ctx = {
-    dir, dry, old: old?.files ?? {}, files: {},
+    dir, dry, old: old?.files ?? {}, files: {}, caseTwin,
     report: { created: [], updated: [], skipped: [], edited: [], merged: [], notes: [], warnings: [] },
   };
   const { report } = ctx;
@@ -287,7 +296,7 @@ async function install(command, dir, harness, dry) {
   const INSTRUCTION_FILES = ['AGENTS.md', 'CLAUDE.md'];
   const foreign = [];
   for (const rel of INSTRUCTION_FILES) {
-    if (existsSync(join(dir, rel)) && ctx.old[rel] === undefined) foreign.push(rel);
+    if ((existsSync(join(dir, rel)) || caseTwin(dir, rel)) && ctx.old[rel] === undefined) foreign.push(rel);
   }
 
   if (isLocalCopy(dir)) {
@@ -307,7 +316,7 @@ async function install(command, dir, harness, dry) {
         const base = seed.rel.replace(/\.md$/, '');
         report.skipped.pop();
         applyEntry({ rel: `${VENDOR_DIR}/${base}.proposed.md`, content: seed.content }, ctx);
-        report.notes.push(`merge manual: ${seed.rel} já existe; compare com ${VENDOR_DIR}/${base}.proposed.md e incorpore o que fizer sentido e rode: node ${VENDOR_DIR}/bin/agentic-os.mjs context adapters`);
+        report.notes.push(`merge manual: ${caseTwin(dir, seed.rel) ?? seed.rel} já existe; compare com ${VENDOR_DIR}/${base}.proposed.md, incorpore o que fizer sentido (método: ${VENDOR_DIR}/bootstrap/RESTRUCTURE.md) e rode: node ${VENDOR_DIR}/bin/agentic-os.mjs context adapters`);
       }
     }
     if (harness === 'claude-code') {

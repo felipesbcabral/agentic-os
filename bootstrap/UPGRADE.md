@@ -76,6 +76,12 @@ Versão do checklist: core@2026-12-08 (deltas de 2026-08-20 abaixo, depois os de
 - [ ] Instruções do time (`AGENTS.md`/`CLAUDE.md`, com o bloco gerado no topo) separadas
       das pessoais (`CLAUDE.local.md` fora do git): `templates/AGENTS.template.md`.
 - [ ] Lições novas de 2026-12 semeadas na memória do projeto: `../lessons/README.md`.
+- [ ] Instrução existente ou pasta sem esqueleto reorganizada por inventário, papel de cada
+      arquivo, referentes, mapa aprovado e copiar-conferir-remover: `RESTRUCTURE.md`.
+- [ ] `AGENTS.md` só com rotas e até 60 linhas fora do bloco; `CLAUDE.md` importa `@AGENTS.md`
+      sem repetir o bloco; `context verify` reprova link quebrado: `templates/AGENTS.template.md`.
+- [ ] Task packet com entradas de caminho exato, o que não carregar e um check só; ficha de
+      módulo com "atinge / não atinge" e consumidores de fora: `templates/task-packet.template.md`.
 
 Atalho para projetos instalados pelo `npx`: `npx github:felipesbcabral/agentic-os update`
 traz a versão nova e atualiza só os arquivos que o instalador criou e não tocou depois; os

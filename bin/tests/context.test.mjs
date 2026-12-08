@@ -1,7 +1,7 @@
 // Tests for the context engine (bin/context/*). Fixtures live in os.tmpdir().
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { Readable } from 'node:stream';
@@ -458,6 +458,132 @@ test('adapters_cli_imprime_alterados', async () => {
   assert.equal(code, 0);
   assert.match(out, /AGENTS\.md/);
   assert.match(out, /CLAUDE\.md/);
+});
+
+// One home per fact: a CLAUDE.md that imports @AGENTS.md already loads the block from there.
+test('adapters_nao_duplica_bloco_em_claude_que_importa_agents', () => {
+  const root = fx({ rules: [rule('BR-X-001')], adapters: false });
+  put(root, 'CLAUDE.md', '@AGENTS.md\n\n# time\n');
+  const { changed } = writeAdapters(root, { harness: 'claude-code' });
+  assert.deepEqual(changed, ['AGENTS.md']);
+  assert.equal(read(root, 'CLAUDE.md'), '@AGENTS.md\n\n# time\n');
+});
+
+test('adapters_remove_bloco_duplicado_de_claude_que_importa_agents', () => {
+  const root = fx({ rules: [rule('BR-X-001')], adapters: false });
+  put(root, 'CLAUDE.md', `${BEGIN}\nvelho\n${END}\n\n@AGENTS.md\n\n# time\n`);
+  writeAdapters(root, { harness: 'claude-code' });
+  assert.equal(read(root, 'CLAUDE.md'), '@AGENTS.md\n\n# time\n');
+});
+
+test('adapters_cria_claude_md_so_com_import', () => {
+  const root = fx({ rules: [rule('BR-X-001')], adapters: false });
+  writeAdapters(root, { harness: 'claude-code' });
+  assert.equal(read(root, 'CLAUDE.md'), '@AGENTS.md\n');
+});
+
+test('verify_claude_que_importa_agents_dispensa_bloco', async () => {
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked });
+  put(root, '.agentic-os/manifest.json', { harness: 'claude-code' });
+  put(root, 'CLAUDE.md', '@AGENTS.md\n\n# time\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.doesNotMatch(out, /CLAUDE\.md/);
+  assert.equal(code, 0);
+});
+
+test('verify_bloco_duplicado_em_claude_que_importa_agents_avisa', async () => {
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked });
+  put(root, 'CLAUDE.md', `${read(root, 'AGENTS.md')}\n@AGENTS.md\n`);
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /WARN CLAUDE\.md: bloco duplicado/);
+  assert.equal(code, 0);
+});
+
+test('import_de_agents_em_bloco_de_codigo_nao_conta', async () => {
+  // A documented example is not an import: the block must stay, and verify must still require it.
+  const example = '# time\n\n```\n@AGENTS.md\n```\n';
+  const root = fx({ rules: [rule('BR-X-001')], tests: marked, adapters: false });
+  put(root, 'CLAUDE.md', example);
+  writeAdapters(root, { harness: 'claude-code' });
+  assert.match(read(root, 'CLAUDE.md'), /^<!-- AGENTIC-OS-CONTEXT -->/);
+  put(root, '.agentic-os/manifest.json', { harness: 'claude-code' });
+  put(root, 'CLAUDE.md', example);
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR CLAUDE\.md: sem bloco gerado/);
+  assert.equal(code, 1);
+});
+
+/** Makes `dir` case-sensitive where the OS allows (Linux already is). False when it cannot. */
+const caseSensitive = (dir) => process.platform === 'linux'
+  || (process.platform === 'win32' && spawnSync('fsutil.exe', ['file', 'setCaseSensitiveInfo', dir, 'enable']).status === 0);
+
+test('adapters_nao_cria_agents_ao_lado_de_agents_minusculo', (t) => {
+  const root = mk();
+  if (!caseSensitive(root)) { t.skip('sem pasta sensível a caixa neste sistema'); return; }
+  put(root, 'agents.md', '# time\n');
+  const { changed } = writeAdapters(root, { harness: 'any' });
+  assert.deepEqual(changed, []);
+  assert.deepEqual(readdirSync(root), ['agents.md']);
+});
+
+// ---- structure: the walk test made mechanical (links resolve, entry stays short) ----
+test('verify_link_quebrado_em_knowledge_reprova', async () => {
+  const root = fx();
+  put(root, 'knowledge/modules/a.md', '# A\n\nVeja [b](b.md).\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR knowledge\/modules\/a\.md: link quebrado -> b\.md/);
+  assert.equal(code, 1);
+});
+
+test('verify_links_ignora_web_ancora_placeholder_e_codigo', async () => {
+  const root = fx();
+  put(root, 'knowledge/modules/b.md', '# B\n');
+  put(root, 'knowledge/modules/a.md', [
+    '# A',
+    '[b](b.md) [b2](./b.md#sec) [web](https://example.test/x) [ancora](#a) [ph](<caminho>)',
+    '`[cod](nao-existe.md)`',
+    '```',
+    '[bloco](nao-existe.md)',
+    '```',
+    '',
+  ].join('\n'));
+  const { out, code } = await run(root, ['verify']);
+  assert.doesNotMatch(out, /link quebrado/);
+  assert.equal(code, 0);
+});
+
+test('verify_link_com_parenteses_balanceados_no_destino', async () => {
+  // CommonMark keeps balanced parentheses in a link destination.
+  const root = fx();
+  put(root, 'knowledge/modules/guide(v2).md', '# Guia\n');
+  put(root, 'knowledge/modules/a.md', '# A\n\n[guia](guide(v2).md) e [falta](nao(v2).md).\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.doesNotMatch(out, /link quebrado -> guide/);
+  assert.match(out, /ERROR knowledge\/modules\/a\.md: link quebrado -> nao\(v2\)\.md/);
+  assert.equal(code, 1);
+});
+
+test('verify_import_quebrado_em_claude_reprova', async () => {
+  const root = fx();
+  put(root, 'CLAUDE.md', '@docs/time.md\n');
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /ERROR CLAUDE\.md: link quebrado -> docs\/time\.md/);
+  assert.equal(code, 1);
+});
+
+test('verify_entrada_longa_avisa_fora_do_bloco_e_respeita_config', async () => {
+  const lines = (n) => Array.from({ length: n }, (_, i) => `linha ${i}`).join('\n');
+  const root = fx();
+  put(root, 'AGENTS.md', `${lines(61)}\n`);
+  const { out, code } = await run(root, ['verify']);
+  assert.match(out, /WARN AGENTS\.md: 61 linhas fora do bloco gerado \(limite 60\)/);
+  assert.equal(code, 0);
+  put(root, 'knowledge/config.json', { entryMaxLines: 80 });
+  assert.doesNotMatch((await run(root, ['verify'])).out, /linhas fora do bloco/);
+  // The generated block does not count: it grows with the corpus, not with hand-written text.
+  const root2 = fx({ rules: [rule('BR-X-001')], tests: marked });
+  put(root2, 'AGENTS.md', `${read(root2, 'AGENTS.md')}\n${lines(50)}\n`);
+  assert.doesNotMatch((await run(root2, ['verify'])).out, /linhas fora do bloco/);
 });
 
 // ---- Task 25: hook ------------------------------------------------------------

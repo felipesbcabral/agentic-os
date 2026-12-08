@@ -8,5 +8,6 @@
     "**/*Tests.cs",
     "**/*Test.java",
     "**/tests/**"
-  ]
+  ],
+  "entryMaxLines": 60
 }

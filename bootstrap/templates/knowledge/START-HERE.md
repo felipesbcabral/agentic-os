@@ -1,7 +1,8 @@
 # Contexto do projeto: comece por aqui
 
 Fonte canônica do conhecimento do projeto. Regra de negócio descoberta entra aqui no MESMO diff
-que a descobriu, com teste marcado pelo ID.
+que a descobriu, com teste marcado pelo ID. As invariantes críticas aparecem no bloco gerado do
+`AGENTS.md`, montado a partir de `rules/`: não copie a lista para cá.
 
 ## Antes de mexer em código
 
@@ -38,11 +39,6 @@ node .agentic-os/bin/agentic-os.mjs context verify --diff
 | `incidents/` | Incidentes e a regra que cada um gerou |
 | `task-packets/` | Pacotes de tarefa para executores sem contexto |
 | `areas.json` | Área, paths, gate e regras |
-| `config.json` | Globs de arquivos de teste |
+| `config.json` | Globs de arquivos de teste e limite de linhas da entrada (`entryMaxLines`) |
 | `schema/rule.schema.json` | Formato da regra |
 | `generated/` | Saída da CLI. Não é fonte |
-
-## Invariantes críticas
-
-<Liste aqui, uma linha cada, as invariantes que não podem ser violadas, com o ID da regra.
-Exemplo: BR-AREA-TOPICO-001: <resumo em uma frase>.>

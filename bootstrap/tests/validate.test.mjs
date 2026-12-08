@@ -104,3 +104,13 @@ test('lesson_sem_why_reprova', () => {
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /lessons\/x\.md: sem \*\*Why:\*\*/);
 });
+
+test('protocol_com_carimbo_diferente_do_checklist_reprova', () => {
+  // PROTOCOL.md is a condensed copy of core: the stamp forces a human pass when the checklist moves.
+  const dir = fixture();
+  const p = join(dir, 'adapters', 'any-llm', 'PROTOCOL.md');
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/core@[0-9-]+/, 'core@2000-01-01'));
+  const r = run(dir);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /PROTOCOL\.md: carimbo core@2000-01-01 difere do checklist core@/);
+});

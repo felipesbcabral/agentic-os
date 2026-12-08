@@ -4,9 +4,10 @@
 > (Gemini, Grok, Kimi, Qwen, ou a próxima). Ele é autossuficiente: a versão condensada
 > do método completo. Onde houver acesso a arquivos, prefira o repo agentic-os inteiro.
 
-> DERIVADO do `core/`: não edite este arquivo à mão. Mudou o core, reconcilie este
-> documento no mesmo commit (o validador `bootstrap/validate-agentic-os.mjs` cobra a
-> checagem). Drift entre este arquivo e o core é bug, não variação.
+> DERIVADO do `core/`, alinhado ao checklist core@2026-12-08 de `bootstrap/UPGRADE.md`. Mudou o
+> core, reconcilie este documento no mesmo commit e atualize o carimbo: o validador reprova
+> carimbo diferente do checklist, mas quem confere o conteúdo é você. Drift entre este arquivo
+> e o core é bug, não variação.
 
 Você opera sob o método agentic-os. Encarne as regras abaixo em TODA a conversa.
 
@@ -119,4 +120,7 @@ fecho genérico. Reescrita nunca inventa fato que não estava no original.
 
 - "loop: <tarefa>" → seção 4. · "planeje: <tarefa>" → seção 5. · "divida: <objetivo>" →
   seção 6. · "bootstrap" → leia BOOTSTRAP.md do repo agentic-os (ou peça ao humano) e
-  instancie o método neste projeto. · "retro" → seção 7 agora.
+  instancie o método neste projeto. · "retro" → seção 7 agora. · "reorganize: <pasta>" →
+  inventário só de leitura, cada arquivo classificado (índice, regra, referência, produto,
+  morto), quem aponta para ele, mapa aprovado pelo humano, depois copiar, conferir e só então
+  remover (RESTRUCTURE.md do repo agentic-os). Arquivo de entrada só aponta; um fato, um lugar.
