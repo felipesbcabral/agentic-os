@@ -66,6 +66,6 @@ O modelo é só um nó; o produto é o sistema em volta dele. Detalhe: `core/00-
 
 ## Origem
 
-Construído entre 2026-02 e 2026-08 num projeto de produção real (ERP de engenharia,
-.NET + MongoDB + Azure DevOps) e generalizado. Fontes primárias e estudos completos em
-`docs/SOURCES.md`: nada aqui é opinião sem lastro.
+Construído entre 2026-02 e 2026-08 em uso real de produção e generalizado; a história
+está em `docs/HISTORY.md`. Fontes primárias e estudos completos em `docs/SOURCES.md`:
+nada aqui é opinião sem lastro.

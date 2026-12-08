@@ -32,7 +32,7 @@ Learning law: solve não-trivial fecha com extract-approach + self-review.
   hora). Copie pra `~/.claude/workflows/` o que for usar; depois de 1 execução com journal
   completo e resultado aceito, o workflow é promovido. `/gloop` e a skill `graph-global`
   apontam pra este mesmo caminho, então a referência continua resolvível sem a cópia.
-- `/gsync [adapter]`: sincroniza adapters de PROJETO (loops de domínio como o bee-loop)
+- `/gsync [adapter]`: sincroniza adapters de PROJETO (loops de domínio como um `<projeto>-loop`)
   com o core atual (`../../bootstrap/UPGRADE.md`). Regra herdada atualiza, domínio
   preserva, e o stamp `herdado de core@<versão>` detecta drift. Rode a cada evolução
   do core.

@@ -1,6 +1,6 @@
 # UPGRADE. Sincronizar adapter de projeto com o core atual
 
-O core evolui; adapters de projeto (bee-loop e afins) são cópias que NÃO evoluem sozinhas.
+O core evolui; adapters de projeto (um `<projeto>-loop` e afins) são cópias que NÃO evoluem sozinhas.
 Sem sincronização, o repo melhora e os projetos regridem em silêncio. Este protocolo
 atualiza um adapter SEM apagar o que é dele: regra herdada atualiza, conteúdo de domínio
 preserva.
