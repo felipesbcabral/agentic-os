@@ -6,7 +6,7 @@ são a via alternativa por CLI. Instale como skill para aparecer no picker.
 ## Instalação rápida
 
 ```bash
-npx @felipesbcabral/agentic-os init --harness codex
+npx github:felipesbcabral/agentic-os init --harness codex
 ```
 
 Grava o `AGENTS.md` com o bloco de contexto gerado, a pasta `.agentic-os/` e os prompts.
