@@ -1,0 +1,3 @@
+{
+  "$comment": "Workflow scripts are bodies for the harness Workflow tool (export meta + top-level return). No type field here, so node --check keeps syntax detection like the validator expects."
+}

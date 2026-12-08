@@ -1,0 +1,10 @@
+# config local de harness e memória (caminhos pessoais)
+.claude/settings.local.json
+CLAUDE.local.md
+.ai-memory*
+*.local.md
+# denylist de genericidade do mantenedor (lista nomes que não podem vazar)
+.agentic-os-denylist
+# pacote gerado por npm pack
+*.tgz
+node_modules/

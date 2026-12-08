@@ -12,6 +12,14 @@ NUNCA: escreve código de produção, roda migration, commita. Spike read-only �
 
 ## Step 0: brainstorm antes de plano
 
+**Problema real antes da solução.** O documento abre pelo problema: qual é, quem sofre,
+com que frequência, com que evidência (dado medido, não impressão), qual a causa e qual a
+especificação levantada com quem usa. Plano que só descreve a solução é superficial e
+reprova no G1.
+
+**Diagrame.** Arquitetura com os recursos, fluxo da requisição com ida e volta e o que
+acontece em cada erro. Mermaid como fonte.
+
 Extraia o spec da conversa ANTES de desenhar (o que, pra quem, critério de pronto).
 Levante TODAS as decisões que dependem do humano e pergunte em UMA rodada com
 recomendação por item. Decisão de PRODUTO que pende de terceiro: o plano marca a

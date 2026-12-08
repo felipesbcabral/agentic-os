@@ -19,4 +19,6 @@ Regras que não podem ser puladas:
    = o projeto vence e o humano decide.
 2. Migração de state pro canônico `./.loop/` deixa ponteiro no local antigo por 1 ciclo.
 3. Fecha com: diff do adapter, smoke/gate colado, stamp novo gravado, nota no vault.
-4. Nunca commita.
+4. Adapter com stamp anterior a `core@2026-12` aplica também os deltas novos da
+   checklist de UPGRADE (avaliação crítica, veredito literal, camada de contexto).
+5. Nunca commita.

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regra de negócio do agentic-os",
+  "description": "Formato de knowledge/rules/<ID>.json. O ID da regra deve aparecer literalmente em pelo menos um arquivo de teste (trait, tag, describe ou comentário).",
+  "type": "object",
+  "required": ["id", "title", "status", "criticality", "statement", "triggers", "mustNot", "doesNotApplyWhen"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^BR-[A-Z0-9]+(-[A-Z0-9]+)*-[0-9]{3}$",
+      "description": "BR-<AREA>-<TOPICO>-<NNN>. Igual ao nome do arquivo sem a extensão."
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["active", "proposed"] },
+    "criticality": { "enum": ["critical", "high", "normal"] },
+    "statement": { "type": "string", "minLength": 1, "description": "A regra em uma ou duas frases." },
+    "triggers": {
+      "type": "object",
+      "required": ["keywords"],
+      "properties": {
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Palavras que roteiam a regra para uma tarefa. Comparadas sem acento e sem caixa."
+        },
+        "paths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Globs de arquivos que também acionam a regra."
+        }
+      }
+    },
+    "mustNot": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Proibições explícitas. Viram zona proibida do loop."
+    },
+    "doesNotApplyWhen": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Escopo negativo: quando a regra NÃO se aplica."
+    },
+    "must": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Obrigações positivas, opcional."
+    },
+    "allowedException": {
+      "type": "string",
+      "description": "Única exceção permitida e o caminho humano para ela, opcional."
+    }
+  },
+  "additionalProperties": true
+}

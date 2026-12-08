@@ -14,20 +14,29 @@ knowledge/
     BR-<AREA>-<TOPICO>-<NNN>.md
   areas.json             # mapa area -> projetos/paths/comandos de gate
   modules/               # documentacao por modulo
+  decisions/             # decisoes registradas (ADR curto)
+  incidents/             # incidentes e o que ensinaram
   task-packets/          # contrato por tarefa/ticket (US-<n>.md)
+  schema/
+    rule.schema.json     # formato valido de uma regra .json
+  config.json            # configuracao da CLI (ex.: testGlobs: onde buscar testes)
   generated/             # packs compilados (saida de ferramenta, nao fonte)
 ```
 
 ## Anatomia de uma regra (o .json que a máquina roteia)
 
-- `id`, `title`, `severity` (critical/N2/...), `triggers` (palavras-chave que roteiam a
-  regra pra uma tarefa), `mustNot` (proibições: viram zonas proibidas do loop),
-  `doesNotApplyWhen` (escopo NEGATIVO: o limite que impede goal-drift),
-  `requiredCases` (casos de teste mínimos, inclusive o caso negativo: provar que o
-  vizinho NÃO mudou), selo `[PROPOSED]` quando é spec acordada ainda não implementada.
+- Obrigatórios: `id`, `title`, `status` (`active`, ou `proposed` quando é spec acordada
+  ainda não implementada), `criticality` (`critical` | `high` | `normal`), `statement` (a
+  regra numa frase), `triggers.keywords` (palavras que roteiam a regra para uma tarefa),
+  `mustNot` (proibições: viram zonas proibidas do loop) e `doesNotApplyWhen` (escopo
+  NEGATIVO: o limite que impede goal-drift).
+- Opcionais: `must`, `triggers.paths` (globs), `allowedException`, `requiredCases` (casos
+  de teste mínimos, inclusive o negativo: provar que o vizinho NÃO mudou). Formato
+  validado por `knowledge/schema/rule.schema.json`.
 - O `.md` irmão conta a história: motivo, exemplos, incidentes ligados.
-- **Regra liga ao teste por marcador** (ex.: trait/tag `BusinessRule=<ID>` na classe de
-  teste): é o que permite gate POR REGRA e verificação de cobertura no diff.
+- **Regra liga ao teste por marcador**: o ID da regra aparece literalmente num arquivo de
+  teste, em qualquer linguagem (trait, tag, nome, comentário). É o que permite gate POR
+  REGRA e verificação de cobertura no diff. `config.json` (`testGlobs`) diz onde buscar.
 
 ## O ciclo de ferramentas (o padrão; a implementação é por projeto)
 
@@ -44,9 +53,12 @@ knowledge/
   regra severa sem teste marcado.
 - **lint**: valida o próprio corpus (formato, ids, áreas, links).
 
-Implementação de referência: um CLI próprio no repo (qualquer linguagem). O BOOTSTRAP
-começa com versões-protocolo (a IA executa os passos manualmente) e a ferramenta nasce
-quando o volume justificar.
+Implementação de referência: o repo entrega uma, instalada pelo
+`npx @felipesbcabral/agentic-os init`:
+`node .agentic-os/bin/agentic-os.mjs context pack|gate|verify|adapters|hook`. O projeto
+pode trocá-la por uma na própria stack, desde que mantenha o ciclo e o formato das regras.
+O BOOTSTRAP ainda descreve cada passo como protocolo (a IA executa à mão) para quem não
+roda a CLI.
 
 ## Como o corpus cresce (quem descobre, registra)
 
@@ -58,5 +70,5 @@ trigger na hora.
 
 ## Precedência quando fontes discordam
 
-Teste marcado com a regra > `knowledge/rules/` > `knowledge/modules/` > decisão
-registrada > incidente > memória de sessão (SEM autoridade normativa).
+Teste marcado > `knowledge/rules/` > `knowledge/modules/` > `knowledge/decisions/` >
+`knowledge/incidents/` > memória de sessão (SEM autoridade normativa).

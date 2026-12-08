@@ -34,6 +34,13 @@ sempre; nenhum aparece inventado).
   do interlocutor.
 - Alterou conteúdo material ao revisar? Mostre a versão final e obtenha aprovação humana
   ANTES do envio. Mensagem externa é ação irreversível (`04-verification.md`).
+- "Desde <data>" é a data em produção, não a do merge.
+
+### Perfil do leitor (opcional)
+
+O projeto pode declarar no `AGENTS.md` um perfil de leitura do destinatário. Exemplo:
+ação primeiro, passos numerados, no máximo 5 itens por lista, estimativa em unidade
+concreta. Sem declaração, vale a prosa de trabalho padrão.
 
 ## Documentação
 

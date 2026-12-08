@@ -21,7 +21,10 @@ Regras que não podem ser puladas:
 3. Decisão de produto pendente de terceiro = marca PENDENTE VALIDACAO <nome>, nunca
    promovida a decisão firme. As marcas não podem sumir do plano final.
 4. Plano e evidências chegam na MESMA mensagem final.
-5. Harness CODEX: DETECTE a capacidade. Com `spawn_agent`, checker adversarial em agente
+5. Step 0 abre pelo problema real (qual é, quem sofre, com que frequência, evidência
+   medida) antes de qualquer solução, e o plano traz diagrama: arquitetura, fluxo com ida
+   e volta e o que acontece em cada erro. O G1 reprova plano sem os dois.
+6. Harness CODEX: DETECTE a capacidade. Com `spawn_agent`, checker adversarial em agente
    separado com contexto NOVO (cápsula: Goal, plano congelado + hash, evidência dos
    gates); fork do histórico não conta. Sem spawn: passe próprio em turno separado, plano
    congelado, veredito marcado `CHECKER_INDEPENDENTE_INDISPONIVEL`.

@@ -15,7 +15,7 @@
 
 ## Classificação
 - TYPE: (bug | feature | refactor | chore)
-- RISCO DE ZONA: (nenhum | ALTO: auth/payments/migration/secrets/snapshot/CFG)
+- RISCO DE ZONA: (nenhum | ALTO: auth/payments/migration/secrets/dado histórico imutável/catálogo global)
 
 ## Step 0 (1x)
 - [ ] gate detectado e baseline verde confirmado

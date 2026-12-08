@@ -1,3 +1,5 @@
+<!-- O instalador insere acima o bloco gerado AGENTIC-OS-CONTEXT; não edite o bloco. -->
+
 # <NOME DO PROJETO>. Instruções para agentes
 
 > Índice: aponta, não contém. Detalhe mora nos arquivos apontados.
@@ -37,6 +39,21 @@ Verde = pode seguir. Vermelho = itera. Prova é COLADA no chat, nunca prometida.
 
 `knowledge/START-HERE.md`. Regra de negócio descoberta = registrada no MESMO diff
 (`core/09-context-engineering.md`). Pack vazio = área não mapeada, não "sem regras".
+
+## Comunicação externa
+
+Mensagem que sai do projeto (cliente, ticket, incidente, status) segue `core/11-writing.md`:
+Fato, Impacto, Ação, Prazo, Bloqueio e Registro conforme o caso, nada inventado, e
+aprovação humana antes do envio quando o conteúdo mudou.
+
+## Guardrails mecânicos
+
+<lista de hooks e checagens que reprovam sozinhos; ex.: hook de contexto, verify no PR>
+
+## Perfil do leitor (opcional)
+
+<ex.: ação primeiro, passos numerados, no máximo 5 itens por lista. Preferência pessoal
+vai no CLAUDE.local.md; aqui só o que vale para o time inteiro.>
 
 ## Memória
 

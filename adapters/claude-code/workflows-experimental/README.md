@@ -37,7 +37,7 @@ Rode os dois ao mexer em qualquer workflow.
 ## Regras (herdadas de graph-global / loop-global)
 Cap SEMPRE (rounds/spawn/token); verifier tenta MATAR (maker != judge); pipeline() default,
 barrier só com dependência cross-item real; merge/commit/deploy/irreversível = SEMPRE humano.
-Zona proibida (auth/migration/snapshot write-once/prod) = para e pergunta.
+Zona proibida (auth/migration/artefato histórico write-once/prod) = para e pergunta.
 
 Projetos podem ter overlay próprio em `<projeto>/.claude/workflows/` (workflows do domínio).
 Distribuição: LOCAL-ONLY (decisão 2026-07-24), worktree herda por cópia de `.claude/`.

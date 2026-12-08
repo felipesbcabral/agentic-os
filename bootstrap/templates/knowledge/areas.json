@@ -1,0 +1,16 @@
+{
+  "_comment": "Mapa de áreas. Cada área liga paths (glob) a comandos de gate e às regras que a governam. A área abaixo é um exemplo: edite ou apague. Glob: * não cruza /, ** cruza. Cada comando de gate é uma string de shell com caminho que funciona a partir da raiz do projeto.",
+  "areas": [
+    {
+      "name": "exemplo",
+      "description": "EXEMPLO: troque pelo nome e pela descrição de uma área real do projeto.",
+      "paths": ["src/exemplo/**"],
+      "gate": {
+        "build": "<comando de build>",
+        "focused": "<comando de teste focado nesta área>",
+        "regression": "<comando de regressão mais largo, opcional>"
+      },
+      "rules": []
+    }
+  ]
+}

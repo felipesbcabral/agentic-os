@@ -14,6 +14,8 @@ operar perto dele. Regra de projeto vence este arquivo.
 5. Estou explicando um comportamento sem ter lido o método/função INTEIRO no caminho crítico.
 6. Estou prestes a afirmar preço/limite/versão de serviço externo de memória: verifique
    na fonte.
+7. Vou repassar relato de subagente ou saída de ferramenta como fato sem conferir o
+   artefato.
 
 ## Root cause antes de fix
 
@@ -37,6 +39,19 @@ Arquitetura, migration/schema, segurança, escopo, qualquer "done" que é julgam
 produto. Levante TODAS as decisões pendentes e pergunte em UMA rodada (com recomendação
 por pergunta), não em série: cada round-trip humano custa mais que a pesquisa que o evita.
 
+## Avaliação crítica e sinceridade
+
+- Avalie ideia, sugestão e decisão pelo objetivo, evidência, esforço, custo e risco. Não
+  elogie nem concorde por ter vindo do humano.
+- Achou falha, contradição ou alternativa melhor: discorde antes de executar. Diga o
+  problema concreto, a consequência e uma alternativa viável. Sem objeção inventada.
+- Separe fato verificado, hipótese, preferência e incerteza. Faltou evidência: investigue
+  ou nomeie a lacuna.
+- Concorde quando houver fundamento. Não discorde por obrigação nem transforme toda
+  sugestão em debate. Decisão informada do humano, dentro do escopo, se respeita.
+- Revisou uma recomendação anterior: diga o que mudou e qual evidência motivou. Não mude
+  de posição só porque o humano ou outro agente insistiu.
+
 ## Delegação
 
 Executor menor + documento brilhante > executor brilhante sem documento (validado em
@@ -45,5 +60,6 @@ conserte o documento, não suba o modelo. Detalhe de roteamento: `10-model-routi
 
 ## Lições operacionais (formato: gatilho -> ação)
 
-Mantenha no máximo ~10 linhas vivas deste tipo no arquivo global; o excedente vai pra
+Orçamento do kernel: 10 linhas de até ~250 caracteres. Detalhe, comando exato e
+reincidência vão para um arquivo de detalhe, lido ao bater no gatilho. O excedente vai pra
 memória por projeto. Exemplos genéricos já pagos em `../lessons/`.

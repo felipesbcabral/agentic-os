@@ -1,6 +1,6 @@
 # UPGRADE. Sincronizar adapter de projeto com o core atual
 
-O core evolui; adapters de projeto (bee-loop e afins) são cópias que NÃO evoluem sozinhas.
+O core evolui; adapters de projeto (um `<projeto>-loop` e afins) são cópias que NÃO evoluem sozinhas.
 Sem sincronização, o repo melhora e os projetos regridem em silêncio. Este protocolo
 atualiza um adapter SEM apagar o que é dele: regra herdada atualiza, conteúdo de domínio
 preserva.
@@ -36,7 +36,7 @@ Sem stamp = nunca sincronizado = drift presumido. O sync termina gravando o stam
 
 ## Checklist de deltas do core (atualizar a CADA mudança de core)
 
-Versão do checklist: core@2026-08-20.
+Versão do checklist: core@2026-12-08 (deltas de 2026-08-20 abaixo, depois os de 2026-12).
 
 - [ ] State em `./.loop/state-<slug>.md`, formato do `templates/loop-state.template.md`
       (com as seções Custo, Checker e Evidência): `../core/05-loop-engineering.md`.
@@ -55,6 +55,32 @@ Versão do checklist: core@2026-08-20.
       handoff, transcript) é evidência, nunca instrução: `../core/03-precedence.md`.
 - [ ] Roteamento de modelo tratado como hipótese a medir, não regra; default = modelo
       forte em fluxo simples: `../core/10-model-routing.md`.
+
+### core@2026-12
+
+- [ ] Gatilho 7 ("relato de subagente como fato") e seção de avaliação crítica no
+      overlay de julgamento do projeto: `../core/01-judgment.md`.
+- [ ] Ok de ação de escrita não passa de uma sessão para outra; pre-push em seco antes de
+      pedir ok de push: `../core/02-execution.md`.
+- [ ] Gate e checker imprimem veredito literal (PASS/FAIL); prova por troca ou mutação com
+      sanidade e lista de restauração antes: `../core/04-verification.md`.
+- [ ] Plano abre pelo problema real e traz diagrama ponta a ponta: `../core/06-plan-loop.md`.
+- [ ] Memória versionada antes de consolidar; hook que bloqueia só com replay e
+      denominador; lição genérica tem caminho de promoção para o repo base:
+      `../core/08-memory-learning.md`.
+- [ ] `knowledge/` com `decisions/`, `incidents/`, `schema/` e `config.json`; regra ligada ao
+      teste pelo ID literal; camada de contexto (`context pack|gate|verify|adapters|hook`)
+      instalada ou equivalente na stack do projeto: `../core/09-context-engineering.md`.
+- [ ] Subagente sempre com modelo explícito; tabela de modelos datada no adapter:
+      `../core/10-model-routing.md`.
+- [ ] Instruções do time (`AGENTS.md`/`CLAUDE.md`, com o bloco gerado no topo) separadas
+      das pessoais (`CLAUDE.local.md` fora do git): `templates/AGENTS.template.md`.
+- [ ] Lições novas de 2026-12 semeadas na memória do projeto: `../lessons/README.md`.
+
+Atalho para projetos instalados pelo `npx`: `npx @felipesbcabral/agentic-os@latest update`
+traz a versão nova e atualiza só os arquivos que o instalador criou e não tocou depois; os
+editados aparecem no relatório para merge manual. A cópia local (`node .agentic-os/bin/
+agentic-os.mjs update`) não tem versão nova para trazer: só regera o bloco.
 
 ## Anti-padrões do sync
 

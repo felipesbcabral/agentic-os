@@ -3,6 +3,15 @@
 O menu `/` do app Codex lista SKILLS (`~/.codex/skills/`); prompts (`~/.codex/prompts/`)
 são a via alternativa por CLI. Instale como skill para aparecer no picker.
 
+## Instalação rápida
+
+```bash
+npx @felipesbcabral/agentic-os init --harness codex
+```
+
+Grava o `AGENTS.md` com o bloco de contexto gerado, a pasta `.agentic-os/` e os prompts.
+O caminho manual abaixo continua válido.
+
 **Passo obrigatório: substituir o placeholder.** Wrapper instalado com
 `<caminho-do-repo-agentic-os>` intacto NÃO funciona (a auditoria de 2026-08 achou
 instalação nesse estado).
