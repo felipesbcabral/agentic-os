@@ -1,6 +1,6 @@
 {
   "name": "@felipesbcabral/agentic-os",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Método agêntico independente de stack e de IA: gate verificável, contexto automático por regras e memória de aprendizado, instalado com um comando.",
   "type": "module",
   "bin": {
@@ -16,6 +16,7 @@
     "lessons/",
     "bootstrap/BOOTSTRAP.md",
     "bootstrap/UPGRADE.md",
+    "bootstrap/RESTRUCTURE.md",
     "bootstrap/templates/",
     "adapters/",
     "!adapters/**/tests/",

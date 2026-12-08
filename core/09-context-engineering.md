@@ -51,7 +51,9 @@ knowledge/
   marcador de regra; imprime bloco de resumo machine-readable pra colar como prova.
 - **verify**: mapeia o diff → regras exigidas → prova disponível; ERRO se a mudança toca
   regra severa sem teste marcado.
-- **lint**: valida o próprio corpus (formato, ids, áreas, links).
+- **lint**: valida o próprio corpus (formato, ids, áreas, links). Na implementação de
+  referência ele mora no `verify`: links relativos de `AGENTS.md`, `CLAUDE.md` e `knowledge/`
+  precisam resolver, e uma entrada acima do limite de linhas fora do bloco vira aviso.
 
 Implementação de referência: o repo entrega uma, instalada pelo
 `npx github:felipesbcabral/agentic-os init`:

@@ -14,6 +14,8 @@
 //      optional local denylist (<root>/.agentic-os-denylist, one term per line, # comments,
 //      whole-word and case-insensitive match). The denylist is gitignored on purpose.
 //   7. Every lesson has **Why:** and **How to apply:**.
+//   8. adapters/any-llm/PROTOCOL.md (a condensed copy of core/) carries the stamp of the delta
+//      checklist in bootstrap/UPGRADE.md: a new checklist version forces a pass over it.
 //
 // Usage: node bootstrap/validate-agentic-os.mjs [root]   (default root: this repo)
 
@@ -164,6 +166,13 @@ for (const f of lessonFiles) {
     if (!t.includes(mark)) { formatFails++; fail(`lessons/${f}: sem ${mark}`); }
 }
 if (!formatFails) ok(`${lessonFiles.length} lessons com Why e How to apply`);
+
+// ---- 8. PROTOCOL stamp follows the delta checklist ---------------------------
+const checklist = /Versão do checklist: (core@[0-9-]+)/.exec(read(join(ROOT, 'bootstrap', 'UPGRADE.md')))?.[1];
+const stamp = /core@[0-9-]+/.exec(read(join(ROOT, 'adapters', 'any-llm', 'PROTOCOL.md')))?.[0];
+if (!checklist) fail('bootstrap/UPGRADE.md: sem "Versão do checklist: core@<data>"');
+else if (stamp !== checklist) fail(`adapters/any-llm/PROTOCOL.md: carimbo ${stamp ?? '(ausente)'} difere do checklist ${checklist} em bootstrap/UPGRADE.md: reconcilie o PROTOCOL com os deltas e atualize o carimbo`);
+else ok(`PROTOCOL.md com o carimbo do checklist ${checklist}`);
 
 // ---- verdict ----------------------------------------------------------------
 console.log('');

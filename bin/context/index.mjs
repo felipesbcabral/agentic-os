@@ -53,7 +53,8 @@ export async function runContext(args, io = { cwd: process.cwd(), stdin: process
       case 'verify':
         return runVerify(loadCorpus(io.cwd), { diff: !!f.diff, base: typeof f.base === 'string' ? f.base : undefined }, io);
       case 'adapters': {
-        const { changed } = writeAdapters(io.cwd, { harness: typeof f.harness === 'string' ? f.harness : 'any' });
+        const { changed, skipped } = writeAdapters(io.cwd, { harness: typeof f.harness === 'string' ? f.harness : 'any' });
+        for (const s of skipped) io.stdout.write(`pulado: ${s}\n`);
         io.stdout.write(changed.length ? `atualizado: ${changed.join(', ')}\n` : 'adapters: sem mudanças\n');
         return 0;
       }

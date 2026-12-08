@@ -23,6 +23,13 @@ opinião sem lastro; e nada aqui foi engolido sem verificação (ver as flags).
 | "The Three Layers Behind Reliable AI Agents: Harness vs Loop vs Graph" | A separação de camadas do manifesto |
 | Flag | Content creator com funil (Substack/newsletter). Conteúdo técnico sólido e alinhado ao cookbook real da Anthropic; números de marketing ("80%", "4-6 meses") sem fonte primária, descontados |
 
+## Interpretable Context Methodology (icm-architect)
+
+| Fonte | O que deu ao sistema |
+|---|---|
+| Repo github.com/RinDig/icm-architect (MIT), skill do método de Van Clief & McDermott, "Interpretable Context Methodology: Folder Structure as Agent Architecture" (arXiv:2603.16021) | Modo de reorganizar pasta (`bootstrap/RESTRUCTURE.md`); arquivo de entrada que só aponta, com limite de linhas; uma casa por fato (o bloco gerado só no `AGENTS.md`); teste de leitura que virou checagem de links no `context verify`; contrato de etapa no task packet; ficha "atinge / não atinge" em `knowledge/modules/` |
+| Flag | Ideias tiradas do repo, lido inteiro em 2026-12-08. O artigo no arXiv não foi lido. Formas fora do foco de código (knowledge bundle com checagem de citação, mapa de organização) ficaram de fora |
+
 ## Outros estudos da onda graph-engineering (2026-07)
 
 | Fonte | O que deu / flag |

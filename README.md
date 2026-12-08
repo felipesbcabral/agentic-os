@@ -39,7 +39,7 @@ Precisa de Node 20 ou mais novo e git (o `npx` clona este repositório).
 
    ```
    AGENTS.md                 # instruções do time; o topo é um bloco gerado do corpus
-   CLAUDE.md                 # @AGENTS.md + bloco gerado (claude-code)
+   CLAUDE.md                 # importa @AGENTS.md, sem repetir o bloco (claude-code)
    CLAUDE.local.md           # preferências pessoais, já no .gitignore (claude-code)
    .agentic-os/              # o método copiado para o projeto: core, lessons, bootstrap, CLI
    .claude/                  # skills, /task e os hooks de contexto (claude-code)
@@ -49,14 +49,14 @@ Precisa de Node 20 ou mais novo e git (o `npx` clona este repositório).
 
    Nada é sobrescrito: arquivo que já existe fica como está e aparece no relatório final.
    `AGENTS.md` ou `CLAUDE.md` existente recebe uma proposta em `.agentic-os/` para você
-   incorporar na mão.
+   incorporar na mão, com o passo a passo de `.agentic-os/bootstrap/RESTRUCTURE.md`.
 
 3. **Converta o método para o projeto.** Abra a sua IA na pasta e mande:
    `Leia .agentic-os/bootstrap/BOOTSTRAP.md e converta o agentic-os para este projeto.`
 
 4. **Escreva as regras que não podem quebrar.** Cada regra é um JSON em `knowledge/rules/`,
    no formato de `knowledge/schema/rule.schema.json`. Depois de criar ou mudar uma regra,
-   regere o bloco do `AGENTS.md` e do `CLAUDE.md`:
+   regere o bloco gerado do `AGENTS.md`:
 
    ```
    node .agentic-os/bin/agentic-os.mjs context adapters
@@ -74,7 +74,8 @@ Precisa de Node 20 ou mais novo e git (o `npx` clona este repositório).
    node .agentic-os/bin/agentic-os.mjs context verify --diff             # prova por regra antes do PR
    ```
 
-   O `verify` dá FAIL quando uma regra crítica ativa não tem nenhum teste que cite o ID dela.
+   O `verify` dá FAIL quando uma regra crítica ativa não tem nenhum teste que cite o ID dela
+   ou quando um link de `AGENTS.md`, `CLAUDE.md` ou `knowledge/` não resolve.
 
 6. **Atualize quando sair versão nova.**
 

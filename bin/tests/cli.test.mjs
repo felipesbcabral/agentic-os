@@ -52,6 +52,7 @@ test('init_em_pasta_vazia_cria_agents_e_vendor', () => {
     assert.ok(s.exists('.agentic-os/bin/agentic-os.mjs'));
     assert.ok(s.exists('.agentic-os/bootstrap/BOOTSTRAP.md'));
     assert.ok(s.exists('.agentic-os/adapters/any-llm/PROTOCOL.md'));
+    assert.ok(s.exists('.agentic-os/bootstrap/RESTRUCTURE.md'));
     assert.ok(s.exists('knowledge/START-HERE.md'));
     assert.ok(s.exists('knowledge/config.json'));
     assert.ok(!s.exists('.claude'), 'harness any must not create .claude');
@@ -80,6 +81,7 @@ test('init_nao_altera_claude_md_existente', () => {
     assert.equal(s.read('CLAUDE.md'), 'instrucoes do time');
     assert.ok(s.exists('.agentic-os/CLAUDE.proposed.md'));
     assert.match(r.out, /merge manual: CLAUDE\.md/);
+    assert.match(r.out, /\.agentic-os\/bootstrap\/RESTRUCTURE\.md/);
   } finally { s.cleanup(); }
 });
 
@@ -281,7 +283,40 @@ test('init_escreve_bloco_gerado_via_adapters', () => {
     const r = run(['init', '--harness', 'claude-code'], s.dir);
     assert.equal(r.code, 0, r.out);
     assert.ok(s.read('AGENTS.md').includes(MARKER_OPEN), 'AGENTS.md has the managed block');
-    assert.ok(s.read('CLAUDE.md').includes(MARKER_OPEN), 'CLAUDE.md has the managed block');
+    // CLAUDE.md imports AGENTS.md, so a second copy of the block would load twice.
+    assert.ok(!s.read('CLAUDE.md').includes(MARKER_OPEN), 'CLAUDE.md does not repeat the block');
+    assert.match(s.read('CLAUDE.md'), /^@AGENTS\.md$/m);
+  } finally { s.cleanup(); }
+});
+
+test('init_instalado_passa_no_verify_sem_link_quebrado_nem_entrada_longa', () => {
+  // The walk test on a fresh install: every route in the seeded files resolves and the entry stays short.
+  for (const harness of ['claude-code', 'codex']) {
+    const s = sandbox();
+    try {
+      assert.equal(run(['init', '--harness', harness], s.dir).code, 0);
+      const r = run(['context', 'verify'], s.dir);
+      assert.equal(r.code, 0, r.out);
+      assert.doesNotMatch(r.out, /link quebrado|linhas fora do bloco/, r.out);
+    } finally { s.cleanup(); }
+  }
+});
+
+/** Makes `dir` case-sensitive where the OS allows (Linux already is). False when it cannot. */
+const caseSensitive = (dir) => process.platform === 'linux'
+  || (process.platform === 'win32' && spawnSync('fsutil.exe', ['file', 'setCaseSensitiveInfo', dir, 'enable']).status === 0);
+
+test('init_nao_cria_agents_ao_lado_de_agents_minusculo', (t) => {
+  // On a case-sensitive disk both names would coexist, then collide on a Windows or macOS clone.
+  const s = sandbox();
+  try {
+    if (!caseSensitive(s.dir)) { t.skip('sem pasta sensível a caixa neste sistema'); return; }
+    s.write('agents.md', 'instrucoes do time');
+    const r = run(['init', '--harness', 'any'], s.dir);
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(readdirSync(s.dir).filter((f) => f.toLowerCase() === 'agents.md'), ['agents.md']);
+    assert.equal(s.read('agents.md'), 'instrucoes do time');
+    assert.match(r.out, /merge manual: agents\.md já existe/);
   } finally { s.cleanup(); }
 });
 
@@ -322,6 +357,23 @@ test('init_nao_escreve_em_agents_existente_somente_leitura', () => {
     assert.equal(r.code, 0, r.out);
     assert.equal(s.read('AGENTS.md'), 'meu');
     assert.ok(s.exists('.agentic-os/manifest.json'));
+  } finally { s.cleanup(); }
+});
+
+test('todo_arquivo_vendorizado_esta_no_files_do_package', () => {
+  // `npx github:` installs from the packed tarball: a vendored file missing from "files" works in
+  // this checkout and is absent for every user.
+  const s = sandbox();
+  try {
+    assert.equal(run(['init', '--harness', 'claude-code'], s.dir).code, 0);
+    const { files } = JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8'));
+    // npm always packs package.json, whatever "files" says.
+    const covered = (rel) => rel === 'package.json'
+      || files.some((f) => !f.startsWith('!') && (f.endsWith('/') ? rel.startsWith(f) : rel === f));
+    const m = JSON.parse(s.read('.agentic-os/manifest.json'));
+    const vendored = Object.keys(m.files).filter((k) => k.startsWith('.agentic-os/') && !k.endsWith('.proposed.md'));
+    assert.ok(vendored.length > 50);
+    assert.deepEqual(vendored.map((k) => k.slice('.agentic-os/'.length)).filter((rel) => !covered(rel)), []);
   } finally { s.cleanup(); }
 });
 

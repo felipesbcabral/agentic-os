@@ -30,7 +30,7 @@ flowchart TD
   I --> K
   J --> K
   K --> L{AGENTS.md ou CLAUDE.md já existe?}
-  L -- sim --> M[Propõe merge, nunca sobrescreve]
+  L -- sim --> M[RESTRUCTURE: inventário e mapa aprovado, nunca sobrescreve]
   L -- não --> N[Cria do template]
   M --> O[Fase 3: prova de vida, gate colado e micro-tarefa]
   N --> O
@@ -47,7 +47,8 @@ flowchart TD
    *.csproj, Makefile...) e o comando de teste/build/lint mais ESTREITO que reprova
    trabalho ruim. Rode 1x pra confirmar baseline (verde ou documente o vermelho atual).
 2. Leia o que já existe de instrução (`AGENTS.md`, `CLAUDE.md`, `README`, docs/):
-   NÃO sobrescreva trabalho humano; o bootstrap COMPLEMENTA.
+   NÃO sobrescreva trabalho humano; o bootstrap COMPLEMENTA. Instrução espalhada ou pasta
+   sem esqueleto: siga `RESTRUCTURE.md` antes da Fase 2.
 3. Liste as zonas de risco do domínio: o que aqui é irreversível? o que é dado de
    produção? o que toca dinheiro/auth/terceiros? (vira zona proibida local)
 4. Identifique o tipo de projeto: código de produção / estudo-aprendizado / escrita /
@@ -95,7 +96,8 @@ Passos:
 
 1. **Crie `AGENTS.md`** do template (`templates/AGENTS.template.md`): índice curto com
    objetivo, stack, gate exato, invariantes/zonas proibidas locais, ponteiros pro
-   agentic-os. Máximo ~60 linhas; detalhe mora em arquivo apontado.
+   agentic-os. Só rotas, até 60 linhas fora do bloco gerado (`context verify` avisa acima
+   disso); detalhe mora em arquivo apontado.
 2. **Fixe o gate** validado na Fase 0 dentro do `AGENTS.md` (comando literal, caminho
    absoluto). Sem gate possível → declare isso explicitamente e defina o substituto
    humano (review manual). Não finja verificação.
@@ -111,7 +113,8 @@ Passos:
 7. **Mapeie as áreas** em `knowledge/areas.json` (paths e comandos de gate de cada área) e
    registre as invariantes da Fase 1 como regras em `knowledge/rules/`. Depois rode
    `node .agentic-os/bin/agentic-os.mjs context adapters`: o bloco gerado no topo do
-   `AGENTS.md` e do `CLAUDE.md` passa a listar as invariantes críticas. Regra de negócio
+   `AGENTS.md` passa a listar as invariantes críticas (o `CLAUDE.md` recebe pelo
+   `@AGENTS.md`, sem segunda cópia). Regra de negócio
    mora em `knowledge/`, nunca escrita à mão no `AGENTS.md` ou no `CLAUDE.md`.
 8. **Preferências pessoais** (idioma, modelo, perfil do leitor) vão no `CLAUDE.local.md`,
    fora do git. O que vale para o time vai no `CLAUDE.md`/`AGENTS.md`.
@@ -121,16 +124,19 @@ Passos:
 1. Rode o gate e COLE o resultado.
    Camada de contexto instalada: `node .agentic-os/bin/agentic-os.mjs context verify` e cole
    a última linha (`VERIFY: PASS`). Regra crítica sem teste marcado reprova: marque o teste
-   com o ID da regra ou rebaixe a regra para `proposed`.
-2. Execute 1 micro-tarefa real de ponta a ponta (projeto do zero: fazer o primeiro teste da
+   com o ID da regra ou rebaixe a regra para `proposed`. O mesmo `verify` reprova link
+   quebrado em `AGENTS.md`, `CLAUDE.md` e `knowledge/`.
+2. Teste de leitura: um agente sem memória abre o `AGENTS.md` e, com no máximo mais duas
+   leituras, sabe onde está e para onde ir. Não sabe: mova arquivos, não escreva mais texto.
+3. Execute 1 micro-tarefa real de ponta a ponta (projeto do zero: fazer o primeiro teste da
    Fase 0.5 passar) usando o loop (`core/05`): find → act →
    gate → record. Pode ser trivial (um teste novo, uma correção pequena).
-3. Mostre ao humano: arquivos criados, gate provado, micro-tarefa entregue, e as
+4. Mostre ao humano: arquivos criados, gate provado, micro-tarefa entregue, e as
    3 primeiras tarefas sugeridas.
 
 ## Regras do bootstrap
 
-- NUNCA sobrescreva `AGENTS.md`/`CLAUDE.md`/README existente. Proponha merge.
+- NUNCA sobrescreva `AGENTS.md`/`CLAUDE.md`/README existente. Proponha merge pelo `RESTRUCTURE.md`.
 - NUNCA commit/push sem pedido explícito.
 - Projeto de outra pessoa/empresa: respeite as regras DELE; o agentic-os é o seu método,
   não uma imposição ao repo (os arquivos podem ficar gitignored/locais se o time não opta).
