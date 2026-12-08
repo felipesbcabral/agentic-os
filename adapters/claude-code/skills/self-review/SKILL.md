@@ -13,7 +13,7 @@ Ao fechar tarefa não-trivial, releia a própria sessão e responda 4 perguntas.
 3. **Qual regra JÁ EXISTENTE eu violei?** JUDGMENT / REGRAS do projeto / skill: cite a regra. Se a regra existia e eu violei, o problema é DISPARO (a regra não chegou na hora certa), não falta de conhecimento. Considerar promover a gatilho mais duro (hook, checklist, zona proibida).
 4. **Que mudança PERSISTENTE previne a repetição?** Escolha o destino certo:
    - Padrão de comportamento meu, específico do PROJETO → memória `feedback_*` no auto-memory (com **Why** e **How to apply**) + linha no MEMORY.md. Carrega em toda sessão DESTE projeto.
-   - Padrão de comportamento meu, válido em QUALQUER projeto → 1 linha (gatilho → ação) na seção "Lições operacionais" do `~/.claude/JUDGMENT.md`. Carrega em toda sessão de TODO projeto. CAP de 10 linhas: cheio → comprimir/fundir antes de adicionar; nunca estourar (JUDGMENT é pago em toda sessão).
+   - Padrão de comportamento meu, válido em QUALQUER projeto → 1 linha (gatilho → ação) na seção "Lições operacionais" do `~/.claude/JUDGMENT.md`. Carrega em toda sessão de TODO projeto. CAP de 10 linhas de até ~250 caracteres: cheio → comprimir/fundir antes de adicionar; nunca estourar (JUDGMENT é pago em toda sessão). Detalhe, comandos exatos e reincidência vão para `~/.claude/skills/judgment-deep/licoes-operacionais.md`, nunca para a linha do kernel.
    - Pegadinha de projeto/ferramenta → seção Gotchas da skill/dossiê correspondente (arquivo de gotchas do projeto ou nota do vault).
    - Heurística de decisão profunda (mudaria uma seção inteira) → PROPOR ao usuário, não auto-inflar.
 

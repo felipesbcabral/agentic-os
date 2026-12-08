@@ -1,5 +1,17 @@
 # Instalação. Claude Code
 
+## Instalação rápida
+
+```bash
+npx @felipesbcabral/agentic-os init --harness claude-code
+```
+
+O comando cria `.agentic-os/`, `AGENTS.md`, `CLAUDE.md` (com `@AGENTS.md`) e coloca
+`CLAUDE.local.md` no `.gitignore`. Copia skills e commands para `.claude/` e registra os
+hooks de contexto em `.claude/settings.json`.
+
+## Instalação manual
+
 ```bash
 # a partir da raiz deste repo
 REPO="$(cd ../.. && pwd)"   # raiz do repo agentic-os
@@ -18,6 +30,41 @@ Depois, no `~/.claude/CLAUDE.md`, adicione o kernel (2 linhas):
 Método: agentic-os (<caminho-do-repo>/core/00-manifesto.md), carregar sob demanda.
 Learning law: solve não-trivial fecha com extract-approach + self-review.
 ```
+
+## Hook learning-law-pr
+
+Lembra a learning law (self-review + extract-approach) quando o agente cria PR ou MR
+(`gh pr create`, `glab mr create`, `az repos pr create`). Não dispara em list, view, show
+nem update. Copie o hook e registre no `settings.json` (PostToolUse, matcher Bash):
+
+```bash
+mkdir -p ~/.claude/hooks && cp hooks/learning-law-pr.js ~/.claude/hooks/
+```
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node ~/.claude/hooks/learning-law-pr.js" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Teste do hook: `node --test "hooks/tests/*.test.mjs"`.
+
+## Notas de uso
+
+- Skill nova só aparece em sessão nova.
+- Slash command visível exige um wrapper em `commands/`; a skill sozinha não vira item do menu `/`.
+- Skill portada para outro harness é uma portagem, não um espelho: nunca sincronize por cópia.
+- Depois de criar ou editar uma skill, rode `python scripts/validate-skills.py skills`
+  (ou passe a pasta de skills do projeto). O script exige o caminho como argumento.
 
 ## O que cada peça dá
 
